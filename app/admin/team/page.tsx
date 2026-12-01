@@ -804,7 +804,7 @@ export default function AdminTeamPage() {
                   required
                   value={newUserEmail}
                   onChange={(e) => setNewUserEmail(e.target.value)}
-                  placeholder="name@ricoz.io"
+                  placeholder="name@kraftyn.io"
                   className="w-full p-2.5 rounded-lg bg-white/5 border border-white/10 text-white font-mono focus:outline-none focus:border-red-500"
                 />
               </div>

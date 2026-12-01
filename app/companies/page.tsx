@@ -61,7 +61,7 @@ export default function ForCompaniesPage() {
             </h1>
 
             <p className="text-base sm:text-lg text-muted leading-relaxed font-sans">
-              When venture-backed scaleups, private equity funds, and enterprise conglomerates undergo generational transformation, they partner with Ricoz to access verified creative leadership on demand.
+              When venture-backed scaleups, private equity funds, and enterprise conglomerates undergo generational transformation, they partner with Kraftyn to access verified creative leadership on demand.
             </p>
 
             <div className="pt-4 flex flex-col sm:flex-row gap-4">
@@ -106,14 +106,14 @@ export default function ForCompaniesPage() {
           {/* COMPARISON TABLE */}
           <div className="bg-[#FFF9F3] border border-[#E6D8CF] rounded-2xl p-8 sm:p-10 my-16 shadow-xs">
             <h3 className="font-serif text-2xl sm:text-3xl font-normal text-espresso mb-6 tracking-tight">
-              How RICOZ compares to traditional models
+              How KRAFTYN compares to traditional models
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-[#E6D8CF] text-muted font-mono text-[11px] uppercase tracking-wider">
                     <th className="py-3 pr-4">Dimension</th>
-                    <th className="py-3 px-4 text-accent font-bold">RICOZ</th>
+                    <th className="py-3 px-4 text-accent font-bold">KRAFTYN</th>
                     <th className="py-3 px-4 text-muted">Traditional Agency</th>
                     <th className="py-3 pl-4 text-muted">Generic Marketplace</th>
                   </tr>

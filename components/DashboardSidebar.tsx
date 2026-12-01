@@ -15,6 +15,8 @@ import {
   Layers,
   ChevronRight,
   LogOut,
+  ShieldCheck,
+  CheckSquare,
 } from "lucide-react";
 import { getShortlist, getConversations, getCurrentUser, DEFAULT_USER } from "@/lib/storage";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -53,9 +55,10 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({ role = "comp
   const companyNav = [
     { label: "Overview", href: "/dashboard/company", icon: LayoutDashboard },
     { label: "Projects", href: "/dashboard/company/projects", icon: FolderKanban },
+    { label: "Workspace", href: "/dashboard/company/workspace", icon: CheckSquare },
     { label: "Recommendations", href: "/dashboard/company/recommendations", icon: Sparkles },
     {
-      label: "Shortlist",
+      label: "Shortlist & Pools",
       href: "/dashboard/company/shortlist",
       icon: Heart,
       badge: shortlistCount > 0 ? shortlistCount : undefined,
@@ -66,14 +69,17 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({ role = "comp
       icon: MessageSquare,
       badge: unreadMsgCount > 0 ? unreadMsgCount : undefined,
     },
+    { label: "Trust & Analytics", href: "/dashboard/company/trust", icon: ShieldCheck },
     { label: "Company Profile", href: "/dashboard/company/profile", icon: Building2 },
   ];
 
   const designerNav = [
     { label: "Overview", href: "/dashboard/designer", icon: LayoutDashboard },
-    { label: "Profile", href: "/dashboard/designer/profile", icon: UserCheck },
+    { label: "Profile & Calendar", href: "/dashboard/designer/profile", icon: UserCheck },
     { label: "Portfolio", href: "/dashboard/designer/portfolio", icon: Layers },
     { label: "Opportunities", href: "/dashboard/designer/opportunities", icon: Briefcase },
+    { label: "Workspace", href: "/dashboard/designer/workspace", icon: CheckSquare },
+    { label: "Growth & Credentials", href: "/dashboard/designer/growth", icon: ShieldCheck },
     {
       label: "Messages",
       href: "/dashboard/designer/messages",

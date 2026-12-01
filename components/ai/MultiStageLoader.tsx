@@ -22,7 +22,7 @@ const STAGES = [
   },
   {
     id: 3,
-    title: "Stage 03: Matching RICOZ Talent Across 57 Profiles",
+    title: "Stage 03: Matching KRAFTYN Talent Across 57 Profiles",
     detail: "Evaluating domain pedigree, skills overlap, and semantic portfolio evidence",
     icon: Search
   },
@@ -42,7 +42,7 @@ export const MultiStageLoader: React.FC<MultiStageLoaderProps> = ({ currentStage
           <Cpu className="w-7 h-7 animate-pulse" />
         </div>
         <h3 className="font-serif text-2xl font-normal text-espresso tracking-tight">
-          RICOZ AI is analyzing your project
+          KRAFTYN AI is analyzing your project
         </h3>
         <p className="text-xs text-muted font-mono">
           Evaluating 57 verified creative practitioners across 19 disciplines

@@ -54,7 +54,7 @@ export const ProjectRefinement: React.FC<ProjectRefinementProps> = ({
               Refine Your Creative Project
             </h3>
             <p className="text-xs text-muted">
-              Tell RICOZ what you&apos;d like to adjust. We&apos;ll recalibrate requirements and update your squad.
+              Tell KRAFTYN what you&apos;d like to adjust. We&apos;ll recalibrate requirements and update your squad.
             </p>
           </div>
         </div>

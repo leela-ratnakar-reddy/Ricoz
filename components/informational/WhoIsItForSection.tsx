@@ -22,7 +22,7 @@ export const WhoIsItForSection: React.FC = () => {
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-[#76665F] leading-relaxed font-sans font-normal">
-            RICOZ bridges enterprise organizations seeking transformational design craft with verified senior principals operating at the height of their disciplines.
+            KRAFTYN bridges enterprise organizations seeking transformational design craft with verified senior principals operating at the height of their disciplines.
           </p>
         </div>
 

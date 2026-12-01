@@ -171,7 +171,7 @@ export const TrustValueSection: React.FC = () => {
           </h3>
 
           <p className="text-sm sm:text-base text-[#76665F] leading-relaxed font-sans font-normal">
-            Hiring the right creative professionals shouldn't require navigating opaque agency retainers, sifting through thousands of unvetted freelancer bids, or losing track of deliverable files in disconnected email threads. RICOZ provides a reliable foundation where high-growth businesses and elite creative specialists align with clarity, accountability, and legal security.
+            Hiring the right creative professionals shouldn't require navigating opaque agency retainers, sifting through thousands of unvetted freelancer bids, or losing track of deliverable files in disconnected email threads. KRAFTYN provides a reliable foundation where high-growth businesses and elite creative specialists align with clarity, accountability, and legal security.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-4 text-left">

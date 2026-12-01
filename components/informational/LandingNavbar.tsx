@@ -34,7 +34,7 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onOpenBriefing }) 
 
   const navLinks = [
     { label: "How It Works", href: "#how-it-works" },
-    { label: "Why RICOZ", href: "#why-ricoz" },
+    { label: "Why KRAFTYN", href: "#why-ricoz" },
     { label: "Estimator", href: "#mandate-estimator" },
     { label: "Features", href: "#features" },
     { label: "FAQ", href: "#faq" },

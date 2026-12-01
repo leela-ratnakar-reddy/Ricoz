@@ -23,6 +23,12 @@ export default function DesignerProfileEditorPage() {
   const [skills, setSkills] = useState<string[]>([]);
   const [industries, setIndustries] = useState<Industry[]>([]);
   const [styles, setStyles] = useState<DesignStyle[]>([]);
+  const [timezone, setTimezone] = useState("UTC");
+  const [workingHours, setWorkingHours] = useState("09:00 - 18:00");
+  const [availableFrom, setAvailableFrom] = useState("");
+  const [remotePreference, setRemotePreference] = useState("remote");
+  const [employmentType, setEmploymentType] = useState("freelance");
+  const [isPublic, setIsPublic] = useState(true);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   useEffect(() => {
@@ -60,6 +66,12 @@ export default function DesignerProfileEditorPage() {
           if (details.hourly_rate) setDayRate(details.hourly_rate);
           if (details.availability) setAvailability(details.availability as AvailabilityStatus);
           if (Array.isArray(details.skills)) setSkills(details.skills);
+          if (details.timezone) setTimezone(details.timezone);
+          if (details.working_hours) setWorkingHours(details.working_hours);
+          if (details.available_from) setAvailableFrom(String(details.available_from).split("T")[0]);
+          if (details.remote_preference) setRemotePreference(details.remote_preference);
+          if (details.employment_type) setEmploymentType(details.employment_type);
+          if (details.is_public !== undefined) setIsPublic(Boolean(details.is_public));
 
           setDesigner((prev) => ({
             ...(prev || {}),
@@ -120,6 +132,12 @@ export default function DesignerProfileEditorPage() {
           hourlyRate: dayRate.trim(),
           availability,
           skills,
+          timezone,
+          workingHours,
+          availableFrom: availableFrom || null,
+          remotePreference,
+          employmentType,
+          isPublic,
         }),
       });
     } catch (err) {
@@ -285,6 +303,45 @@ export default function DesignerProfileEditorPage() {
                   onChange={(e) => setBio(e.target.value)}
                   className="w-full p-3 bg-surface-elevated border border-surface-border rounded-md text-xs sm:text-sm text-brand focus:outline-none focus:border-accent/40 leading-relaxed font-sans font-light"
                 />
+              </div>
+
+              {/* Availability Calendar & Public Portfolio Controls */}
+              <div className="pt-4 border-t border-surface-border grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-[10px] font-mono uppercase tracking-wider text-brand-muted mb-1">Time Zone</label>
+                  <input type="text" value={timezone} onChange={(e) => setTimezone(e.target.value)} placeholder="e.g. America/New_York" className="w-full px-3 py-2 bg-surface-elevated border border-surface-border rounded-md text-xs font-mono text-brand" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-mono uppercase tracking-wider text-brand-muted mb-1">Working Hours</label>
+                  <input type="text" value={workingHours} onChange={(e) => setWorkingHours(e.target.value)} placeholder="09:00 - 18:00" className="w-full px-3 py-2 bg-surface-elevated border border-surface-border rounded-md text-xs font-mono text-brand" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-mono uppercase tracking-wider text-brand-muted mb-1">Available From</label>
+                  <input type="date" value={availableFrom} onChange={(e) => setAvailableFrom(e.target.value)} className="w-full px-3 py-2 bg-surface-elevated border border-surface-border rounded-md text-xs font-mono text-brand" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-mono uppercase tracking-wider text-brand-muted mb-1">Arrangement</label>
+                  <select value={remotePreference} onChange={(e) => setRemotePreference(e.target.value)} className="w-full px-3 py-2 bg-surface-elevated border border-surface-border rounded-md text-xs font-mono text-brand">
+                    <option value="remote">Remote</option>
+                    <option value="hybrid">Hybrid</option>
+                    <option value="onsite">Onsite</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs font-mono">
+                <label className="flex items-center gap-2 text-brand cursor-pointer">
+                  <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
+                  <span>Publicly Visible Portfolio Profile (Private email & calendar remain hidden)</span>
+                </label>
+                <div className="flex items-center gap-2">
+                  <span className="text-brand-muted">Engagement:</span>
+                  <select value={employmentType} onChange={(e) => setEmploymentType(e.target.value)} className="px-2.5 py-1 bg-surface-elevated border border-surface-border rounded text-xs text-brand">
+                    <option value="freelance">Freelance / Mandate</option>
+                    <option value="contract">Retainer Contract</option>
+                    <option value="full_time">Full-Time Fractional</option>
+                  </select>
+                </div>
               </div>
             </div>
 

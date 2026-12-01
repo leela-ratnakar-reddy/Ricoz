@@ -178,7 +178,7 @@ export default function AdminUsersPage() {
             Platform Users
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Registered creative talent and enterprise company accounts across the Ricoz ecosystem.
+            Registered creative talent and enterprise company accounts across the Kraftyn ecosystem.
           </p>
         </div>
 

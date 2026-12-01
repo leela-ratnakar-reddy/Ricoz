@@ -10,12 +10,47 @@ import { EmptyState } from "@/components/EmptyState";
 import { getProjects, getDesigners } from "@/lib/storage";
 import { rankDesignersForProject } from "@/lib/matching";
 import { Project, MatchResult } from "@/types";
-import { ArrowRight, FolderKanban } from "lucide-react";
+import { ArrowRight, FolderKanban, Sparkles, CheckCircle2, AlertTriangle } from "lucide-react";
+
+interface AiTalentMatch {
+  talentUserId: string;
+  fullName: string;
+  headline?: string;
+  score: number;
+  matchedSkills: string[];
+  missingSkills: string[];
+  reasons: string[];
+  hourlyRate?: string | null;
+  availability?: string | null;
+}
 
 export default function RecommendationsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>("");
   const [matches, setMatches] = useState<MatchResult[]>([]);
+  const [aiMatches, setAiMatches] = useState<AiTalentMatch[]>([]);
+  const [aiMatching, setAiMatching] = useState(false);
+
+  const runLiveAiMatch = (project: Project) => {
+    setAiMatching(true);
+    fetch("/api/ai/marketplace-assist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "match_talent",
+        requiredSkills: project.requiredServices || [],
+        projectId: project.id,
+      }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && Array.isArray(data.matches)) {
+          setAiMatches(data.matches);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setAiMatching(false));
+  };
 
   useEffect(() => {
     const projs = getProjects();
@@ -26,6 +61,7 @@ export default function RecommendationsPage() {
       setSelectedProjectId(projs[0].id);
       const ranked = rankDesignersForProject(projs[0], designers);
       setMatches(ranked);
+      runLiveAiMatch(projs[0]);
     }
 
     // Load real projects from PostgreSQL
@@ -51,6 +87,7 @@ export default function RecommendationsPage() {
           setSelectedProjectId(mapped[0].id);
           const designers = getDesigners();
           setMatches(rankDesignersForProject(mapped[0], designers));
+          runLiveAiMatch(mapped[0]);
         }
       })
       .catch(() => {});
@@ -62,6 +99,7 @@ export default function RecommendationsPage() {
     if (p) {
       const designers = getDesigners();
       setMatches(rankDesignersForProject(p, designers));
+      runLiveAiMatch(p);
     }
   };
 
@@ -125,6 +163,58 @@ export default function RecommendationsPage() {
                 <span>Edit Brief Parameters</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
+            </div>
+          )}
+
+          {aiMatches.length > 0 && (
+            <div className="mb-8 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono uppercase tracking-widest text-accent flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Live Marketplace Talent Ranking ({aiMatching ? "Updating..." : `${aiMatches.length} Evaluated`})
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {aiMatches.slice(0, 4).map((m) => (
+                  <div
+                    key={m.talentUserId}
+                    className="bg-surface/80 border border-surface-border rounded-xl p-4 space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <Link
+                          href={`/talent/${m.talentUserId}`}
+                          className="text-sm font-bold text-white hover:text-accent"
+                        >
+                          {m.fullName}
+                        </Link>
+                        {m.headline && (
+                          <p className="text-[11px] font-mono text-brand-muted">{m.headline}</p>
+                        )}
+                      </div>
+                      <span className="px-2 py-0.5 rounded text-xs font-mono bg-accent/15 text-accent border border-accent/30">
+                        {m.score}% Match
+                      </span>
+                    </div>
+                    {m.reasons.length > 0 && (
+                      <div className="text-[11px] text-brand-secondary space-y-0.5">
+                        {m.reasons.map((r, i) => (
+                          <div key={i} className="flex items-center gap-1.5">
+                            <CheckCircle2 className="w-3 h-3 text-accent shrink-0" />
+                            <span>{r}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {m.missingSkills.length > 0 && (
+                      <div className="flex items-center gap-1.5 text-[11px] font-mono text-amber-300">
+                        <AlertTriangle className="w-3 h-3 shrink-0" />
+                        <span>Missing: {m.missingSkills.join(", ")}</span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 

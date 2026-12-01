@@ -17,23 +17,23 @@ const DEFAULT_FAQS: FAQItem[] = [
   {
     id: "faq-what-is-ricoz",
     slug: "what-is-ricoz",
-    question: "What is RICOZ?",
+    question: "What is KRAFTYN?",
     answer:
-      "RICOZ is a curated creative services platform designed to help visionary businesses discover, evaluate, and connect directly with senior creative talent for project mandates.",
+      "KRAFTYN is a curated creative services platform designed to help visionary businesses discover, evaluate, and connect directly with senior creative talent for project mandates.",
     category: "general",
   },
   {
     id: "faq-talent-types",
     slug: "talent-types",
-    question: "What type of creative talent can I find on RICOZ?",
+    question: "What type of creative talent can I find on KRAFTYN?",
     answer:
-      "RICOZ supports senior creative specialists across 19 critical disciplines, including Creative Directors, Brand Strategists, Brand Identity Designers, UI/UX Architects, Packaging Designers, Motion Designers, and Typography Specialists.",
+      "KRAFTYN supports senior creative specialists across 19 critical disciplines, including Creative Directors, Brand Strategists, Brand Identity Designers, UI/UX Architects, Packaging Designers, Motion Designers, and Typography Specialists.",
     category: "talent",
   },
   {
     id: "faq-how-it-works",
     slug: "how-matching-works",
-    question: "How does RICOZ help me find talent?",
+    question: "How does KRAFTYN help me find talent?",
     answer:
       "You can explore relevant profiles, review their documented case studies, and use multi-dimensional matching based on industry background, aesthetic craft, and enterprise scale to build a focused shortlist.",
     category: "talent",
@@ -43,7 +43,7 @@ const DEFAULT_FAQS: FAQItem[] = [
     slug: "start-project",
     question: "How do I start a project?",
     answer:
-      "Start by sharing your project requirements through the RICOZ onboarding flow or scoping estimator. From there, you can review matching specialists and proceed through structured milestone sprints.",
+      "Start by sharing your project requirements through the KRAFTYN onboarding flow or scoping estimator. From there, you can review matching specialists and proceed through structured milestone sprints.",
     category: "process",
   },
   {
@@ -57,9 +57,9 @@ const DEFAULT_FAQS: FAQItem[] = [
   {
     id: "faq-suitability",
     slug: "business-suitability",
-    question: "Is RICOZ suitable for businesses and startups?",
+    question: "Is KRAFTYN suitable for businesses and startups?",
     answer:
-      "Yes. RICOZ is designed for high-growth venture-backed startups, scale-ups, and enterprise marketing teams requiring senior creative expertise for high-stakes rebrands, product launches, or digital design systems.",
+      "Yes. KRAFTYN is designed for high-growth venture-backed startups, scale-ups, and enterprise marketing teams requiring senior creative expertise for high-stakes rebrands, product launches, or digital design systems.",
     category: "general",
   },
   {
@@ -75,7 +75,7 @@ const DEFAULT_FAQS: FAQItem[] = [
     slug: "pricing-hourly-rates",
     question: "How are rates and project budgets determined?",
     answer:
-      "Specialists on RICOZ specify transparent hourly rates (typically $140–$180/hr based on senior studio leadership). Projects can be structured as focused weekly sprints or milestone-based fixed budgets with zero hidden agency overhead.",
+      "Specialists on KRAFTYN specify transparent hourly rates (typically $140–$180/hr based on senior studio leadership). Projects can be structured as focused weekly sprints or milestone-based fixed budgets with zero hidden agency overhead.",
     category: "pricing",
   },
 ];

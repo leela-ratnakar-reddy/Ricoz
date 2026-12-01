@@ -24,7 +24,30 @@ import {
   MessageSquare,
   ShieldCheck,
   CheckCircle2,
+  PauseCircle,
+  PlayCircle,
+  Lock,
+  Briefcase,
+  UserCheck,
+  XCircle,
+  MessageCircleQuestion,
 } from "lucide-react";
+
+interface ReceivedProposal {
+  id: string;
+  talent_user_id: string;
+  talent_name?: string;
+  talent_email?: string;
+  pitch?: string;
+  proposed_rate?: string;
+  proposed_budget?: string;
+  estimated_timeline?: string;
+  relevant_experience?: string;
+  status: string;
+  company_feedback?: string | null;
+  revision_requested?: boolean;
+  created_at?: string;
+}
 
 export default function ProjectDetailsPage() {
   const params = useParams();
@@ -33,6 +56,21 @@ export default function ProjectDetailsPage() {
   const [project, setProject] = useState<Project | null>(null);
   const [rankedMatches, setRankedMatches] = useState<MatchResult[]>([]);
   const [shortlistMap, setShortlistMap] = useState<Record<string, boolean>>({});
+  const [proposals, setProposals] = useState<ReceivedProposal[]>([]);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+
+  const loadProposals = () => {
+    if (!projectId) return;
+    fetch(`/api/user/applications?projectId=${encodeURIComponent(projectId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && Array.isArray(data.applications)) {
+          setProposals(data.applications);
+        }
+      })
+      .catch(() => {});
+  };
 
   useEffect(() => {
     if (projectId) {
@@ -69,7 +107,7 @@ export default function ProjectDetailsPage() {
               budgetRange: bp.budget_range,
               budgetTier: bp.budget_tier,
               rebrandingGoals: bp.rebranding_goals || [],
-              targetAudience: bp.target_audience || "",
+              targetAudience: bp.target_audience || bp.description || "",
               brandPersonality: bp.brand_personality || [],
               requiredServices: bp.required_services || [],
               preferredStyles: bp.preferred_styles || [],
@@ -81,8 +119,71 @@ export default function ProjectDetailsPage() {
           }
         })
         .catch(() => {});
+
+      loadProposals();
     }
   }, [projectId]);
+
+  const handleLifecycleChange = async (newStatus: string) => {
+    if (!project) return;
+    setUpdatingStatus(true);
+    setActionNotice(null);
+    try {
+      const res = await fetch(`/api/user/projects/${project.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      const data = await res.json();
+      if (data?.success) {
+        setProject({ ...project, status: newStatus as Project["status"] });
+        setActionNotice(`Opportunity status updated to "${newStatus}".`);
+      } else {
+        setActionNotice(data?.error || "Could not update opportunity status.");
+      }
+    } catch {
+      setActionNotice("Network error updating status.");
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
+  const handleProposalAction = async (
+    applicationId: string,
+    status: string,
+    requestRevision = false
+  ) => {
+    const feedback = requestRevision
+      ? window.prompt("Enter clarification questions or revision details for the applicant:")
+      : undefined;
+    if (requestRevision && !feedback?.trim()) return;
+
+    setActionNotice(null);
+    try {
+      const res = await fetch(`/api/user/applications/${applicationId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          status,
+          feedback: feedback || undefined,
+          requestRevision,
+        }),
+      });
+      const data = await res.json();
+      if (data?.success) {
+        setActionNotice(
+          status === "accepted"
+            ? "Proposal accepted and project collaboration workspace initialized."
+            : `Proposal updated to ${status}.`
+        );
+        loadProposals();
+      } else {
+        setActionNotice(data?.error || "Could not update proposal.");
+      }
+    } catch {
+      setActionNotice("Network error updating proposal.");
+    }
+  };
 
   if (!project) {
     return (
@@ -150,17 +251,66 @@ export default function ProjectDetailsPage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <Button
+                  href="/dashboard/company/workspace"
+                  variant="secondary"
+                  size="sm"
+                  icon={<Briefcase className="w-3.5 h-3.5" />}
+                >
+                  Project Workspace
+                </Button>
+                {project.status === "Paused" ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={updatingStatus}
+                    onClick={() => handleLifecycleChange("Discovery")}
+                    icon={<PlayCircle className="w-3.5 h-3.5" />}
+                  >
+                    Reopen
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={updatingStatus}
+                    onClick={() => handleLifecycleChange("Paused")}
+                    icon={<PauseCircle className="w-3.5 h-3.5" />}
+                  >
+                    Pause
+                  </Button>
+                )}
+                {project.status !== "Closed" && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={updatingStatus}
+                    onClick={() => handleLifecycleChange("Closed")}
+                    icon={<Lock className="w-3.5 h-3.5" />}
+                  >
+                    Close Brief
+                  </Button>
+                )}
                 <Button
                   href="/dashboard/company/messages"
                   variant="outline"
-                  size="md"
-                  icon={<MessageSquare className="w-4 h-4" />}
+                  size="sm"
+                  icon={<MessageSquare className="w-3.5 h-3.5" />}
                 >
                   Messages
                 </Button>
               </div>
             </div>
+
+            {actionNotice && (
+              <div className="mt-4 p-3 rounded bg-accent/10 border border-accent/30 text-xs font-mono text-brand">
+                {actionNotice}
+              </div>
+            )}
 
             {/* METRICS & PARAMETERS GRID */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-6 text-xs">
@@ -243,6 +393,113 @@ export default function ProjectDetailsPage() {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* RECEIVED PROPOSALS SECTION */}
+          <div className="mb-12 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="font-mono text-xs uppercase tracking-widest text-accent font-medium">
+                  PROPOSAL INBOX
+                </span>
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white font-sans mt-1">
+                  Received Proposals ({proposals.length})
+                </h2>
+              </div>
+              <Button href="/dashboard/company/workspace" size="sm" variant="outline">
+                Manage Accepted Workspaces
+              </Button>
+            </div>
+
+            {proposals.length === 0 ? (
+              <div className="bg-surface/80 border border-surface-border rounded-xl p-6 text-xs font-mono text-brand-muted">
+                No proposals submitted to this brief yet. Once talent submits a proposal or responds to an invitation, you can shortlist, request clarifications, or accept them directly here.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {proposals.map((prop) => (
+                  <div
+                    key={prop.id}
+                    className="bg-surface/80 border border-surface-border rounded-xl p-5 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-bold text-white">
+                          {prop.talent_name || `Applicant ${prop.talent_user_id.slice(0, 8)}`}
+                        </h3>
+                        <p className="text-[11px] font-mono text-brand-muted">
+                          {prop.proposed_budget || prop.proposed_rate || "Rate flexible"}
+                          {prop.estimated_timeline ? ` • ${prop.estimated_timeline}` : ""}
+                        </p>
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded text-[10px] font-mono uppercase bg-accent/15 text-accent border border-accent/30">
+                        {prop.status}
+                      </span>
+                    </div>
+
+                    {prop.pitch && (
+                      <p className="text-xs text-brand-secondary whitespace-pre-line">
+                        {prop.pitch}
+                      </p>
+                    )}
+
+                    {prop.company_feedback && (
+                      <p className="text-[11px] font-mono text-brand-muted bg-surface-elevated p-2.5 rounded border border-surface-border">
+                        Feedback sent: {prop.company_feedback}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {prop.status !== "accepted" && prop.status !== "withdrawn" && (
+                        <>
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() => handleProposalAction(prop.id, "accepted")}
+                            icon={<UserCheck className="w-3.5 h-3.5" />}
+                          >
+                            Accept & Start Workspace
+                          </Button>
+                          {prop.status !== "shortlisted" && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => handleProposalAction(prop.id, "shortlisted")}
+                            >
+                              Shortlist
+                            </Button>
+                          )}
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleProposalAction(prop.id, "under_review", true)}
+                            icon={<MessageCircleQuestion className="w-3.5 h-3.5" />}
+                          >
+                            Request Clarification
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleProposalAction(prop.id, "rejected")}
+                            icon={<XCircle className="w-3.5 h-3.5" />}
+                          >
+                            Decline
+                          </Button>
+                        </>
+                      )}
+                      {prop.status === "accepted" && (
+                        <Button href="/dashboard/company/workspace" size="sm">
+                          Open Project Workspace
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* RECOMMENDED CREATIVE TALENT SECTION */}

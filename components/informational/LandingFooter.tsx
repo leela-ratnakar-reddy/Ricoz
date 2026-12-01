@@ -20,7 +20,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenBriefing }) 
           <div className="lg:col-span-4 space-y-4">
             <Wordmark markSize={26} />
             <p className="text-[#76665F] text-xs sm:text-sm leading-relaxed max-w-sm">
-              RICOZ is an editorial creative talent network connecting ambitious enterprises directly with verified Creative Directors, Brand Architects, and specialized design teams.
+              KRAFTYN is an editorial creative talent network connecting ambitious enterprises directly with verified Creative Directors, Brand Architects, and specialized design teams.
             </p>
             <div className="pt-2">
               <span className="inline-flex items-center gap-2 px-3 py-1 text-xs font-sans text-[#541719] bg-white rounded-full border border-[#E6D8CF] shadow-subtle">
@@ -165,7 +165,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenBriefing }) 
 
         {/* Bottom Agency Bar */}
         <div className="pt-8 border-t border-[#E6D8CF] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9E8E87]">
-          <p>© {new Date().getFullYear()} RICOZ Collective Inc. Curated Creative Direction Platform.</p>
+          <p>© {new Date().getFullYear()} KRAFTYN Collective Inc. Curated Creative Direction Platform.</p>
           <div className="flex items-center gap-6">
             <Link href="/how-it-works" className="hover:text-[#541719]">
               How it works

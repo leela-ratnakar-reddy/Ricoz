@@ -63,7 +63,7 @@ export default function AdminAIStudioPage() {
     {
       id: "welcome_msg",
       sender: "assistant",
-      text: `Hello! I am **RICOZ AI Assistant**, your operational intelligence partner.\n\nI have direct read access to live database records in **InsForge PostgreSQL**. You can ask me natural language questions about user growth, client opportunities, application pipelines, deliverable bottlenecks, or platform health.\n\nHow can I assist your operations today?`,
+      text: `Hello! I am **KRAFTYN AI Assistant**, your operational intelligence partner.\n\nI have direct read access to live database records in **InsForge PostgreSQL**. You can ask me natural language questions about user growth, client opportunities, application pipelines, deliverable bottlenecks, or platform health.\n\nHow can I assist your operations today?`,
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       source: "heuristic",
       suggestedFollowUps: [
@@ -489,7 +489,7 @@ export default function AdminAIStudioPage() {
                   <Bot className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-white font-mono uppercase">RICOZ Command Assistant</h3>
+                  <h3 className="text-xs font-bold text-white font-mono uppercase">KRAFTYN Command Assistant</h3>
                   <span className="text-[10px] text-slate-400 font-mono">Grounded strictly in live PostgreSQL records</span>
                 </div>
               </div>
@@ -528,7 +528,7 @@ export default function AdminAIStudioPage() {
                   className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"}`}
                 >
                   <div className="flex items-center gap-2 mb-1 text-[10px] font-mono text-slate-500">
-                    <span>{msg.sender === "user" ? "Administrator" : "RICOZ Assistant"}</span>
+                    <span>{msg.sender === "user" ? "Administrator" : "KRAFTYN Assistant"}</span>
                     <span>•</span>
                     <span>{msg.timestamp}</span>
                     {msg.source && (
@@ -1431,7 +1431,7 @@ export default function AdminAIStudioPage() {
 
             <div className="space-y-3 text-xs text-slate-300 font-sans leading-relaxed">
               <p>
-                RICOZ currently runs on its built-in <strong>Deterministic Operations Intelligence Engine</strong>, which queries live records directly from InsForge PostgreSQL without hallucinations.
+                KRAFTYN currently runs on its built-in <strong>Deterministic Operations Intelligence Engine</strong>, which queries live records directly from InsForge PostgreSQL without hallucinations.
               </p>
               <p>
                 To enable multimodal generative reasoning via Google Gemini, set this variable in your server environment:

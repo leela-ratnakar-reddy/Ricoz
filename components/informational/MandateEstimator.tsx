@@ -430,7 +430,7 @@ export const MandateEstimator: React.FC<MandateEstimatorProps> = ({ onOpenBriefi
                   <div className="flex items-start gap-2 pt-3 border-t border-white/10 text-[11px] text-[#C7A99A] leading-relaxed font-sans">
                     <Info className="w-3.5 h-3.5 text-[#C7A99A] shrink-0 mt-0.5" />
                     <span>
-                      Planning estimate derived from RICOZ verified talent rate benchmarks ($145–$180/hr). Not a formal contract or binding quote. Final scope & rates confirmed directly with selected talent.
+                      Planning estimate derived from KRAFTYN verified talent rate benchmarks ($145–$180/hr). Not a formal contract or binding quote. Final scope & rates confirmed directly with selected talent.
                     </span>
                   </div>
                 </div>

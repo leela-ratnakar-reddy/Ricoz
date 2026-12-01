@@ -76,7 +76,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBriefing }) => {
             {/* SUPPORTING TEXT */}
             <p className="text-base sm:text-lg text-[#76665F] max-w-xl leading-relaxed font-sans font-normal">
               {sectionData.subtitle ||
-                "RICOZ connects visionary enterprises with curated Creative Directors, Brand Architects, and Specialized Design Teams for transformational brand and product mandates."}
+                "KRAFTYN connects visionary enterprises with curated Creative Directors, Brand Architects, and Specialized Design Teams for transformational brand and product mandates."}
             </p>
 
             {/* CTAS */}

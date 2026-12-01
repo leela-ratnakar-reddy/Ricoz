@@ -29,13 +29,13 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ricoz-six.vercel.ap
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "RICOZ — Curated Creative Direction & Design Mandates",
-    template: "%s | RICOZ",
+    default: "KRAFTYN — Curated Creative Direction & Design Mandates",
+    template: "%s | KRAFTYN",
   },
   description:
-    "RICOZ connects visionary enterprises with premier Creative Directors, Brand Architects, and Specialized Design Teams for high-impact rebrands and product mandates.",
+    "KRAFTYN connects visionary enterprises with premier Creative Directors, Brand Architects, and Specialized Design Teams for high-impact rebrands and product mandates.",
   keywords: [
-    "ricoz",
+    "kraftyn",
     "creative directors",
     "brand architects",
     "design systems",
@@ -44,30 +44,30 @@ export const metadata: Metadata = {
     "enterprise rebrand",
     "ui ux design pod",
   ],
-  authors: [{ name: "Ricoz Collective" }],
-  creator: "RICOZ Collective Inc.",
+  authors: [{ name: "Kraftyn Collective" }],
+  creator: "KRAFTYN Collective Inc.",
   openGraph: {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "RICOZ",
-    title: "RICOZ — Curated Creative Direction & Design Mandates",
+    siteName: "KRAFTYN",
+    title: "KRAFTYN — Curated Creative Direction & Design Mandates",
     description:
-      "RICOZ connects visionary enterprises with premier Creative Directors, Brand Architects, and Specialized Design Teams.",
+      "KRAFTYN connects visionary enterprises with premier Creative Directors, Brand Architects, and Specialized Design Teams.",
     images: [
       {
         url: "/images/og-cover.jpg",
         width: 1200,
         height: 630,
-        alt: "RICOZ Curated Creative Network",
+        alt: "KRAFTYN Curated Creative Network",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "RICOZ — Curated Creative Direction & Design Mandates",
+    title: "KRAFTYN — Curated Creative Direction & Design Mandates",
     description:
-      "RICOZ connects visionary enterprises with premier Creative Directors, Brand Architects, and Specialized Design Teams.",
+      "KRAFTYN connects visionary enterprises with premier Creative Directors, Brand Architects, and Specialized Design Teams.",
     images: ["/images/og-cover.jpg"],
   },
   robots: {

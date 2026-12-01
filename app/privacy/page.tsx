@@ -7,8 +7,8 @@ import { EditorialStar, ContourFlourish } from "@/components/ui/EditorialDecorat
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Notice — RICOZ",
-  description: "Learn how RICOZ collects, utilizes, and protects enterprise mandate data and specialist information.",
+  title: "Privacy Notice — KRAFTYN",
+  description: "Learn how KRAFTYN collects, utilizes, and protects enterprise mandate data and specialist information.",
 };
 
 export default function PrivacyPage() {
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
             </div>
 
             <h1 className="font-serif text-3xl sm:text-5xl font-normal tracking-tight text-espresso leading-[1.15]">
-              RICOZ Privacy Notice
+              KRAFTYN Privacy Notice
             </h1>
 
             <p className="text-xs sm:text-sm text-taupe font-mono">
@@ -39,7 +39,7 @@ export default function PrivacyPage() {
             </p>
 
             <p className="text-base text-muted leading-relaxed font-sans pt-2">
-              RICOZ Collective Inc. (&quot;RICOZ&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) operates the creative matchmaking and project operations platform at ricoz.io. This Privacy Notice describes how we collect, store, process, and protect information submitted by enterprise clients, prospective partners, and creative specialists.
+              KRAFTYN Collective Inc. (&quot;KRAFTYN&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) operates the creative matchmaking and project operations platform at kraftyn.io. This Privacy Notice describes how we collect, store, process, and protect information submitted by enterprise clients, prospective partners, and creative specialists.
             </p>
           </div>
 
@@ -132,8 +132,8 @@ export default function PrivacyPage() {
               </h2>
               <p className="text-muted text-sm leading-relaxed">
                 You may request a copy of the inquiry data we hold about your company or request deletion of past briefing submissions at any time by contacting our curatorial team at{" "}
-                <a href="mailto:concierge@ricoz.io" className="text-accent underline font-semibold hover:text-[#3E1012]">
-                  concierge@ricoz.io
+                <a href="mailto:concierge@kraftyn.io" className="text-accent underline font-semibold hover:text-[#3E1012]">
+                  concierge@kraftyn.io
                 </a>
                 .
               </p>

@@ -125,7 +125,7 @@ export const AIProjectInput: React.FC<AIProjectInputProps> = ({
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono bg-white text-muted border border-[#E6D8CF]">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-                RICOZ AI • Hybrid Evaluation Engine
+                KRAFTYN AI • Hybrid Evaluation Engine
               </span>
             </div>
 
@@ -152,7 +152,7 @@ export const AIProjectInput: React.FC<AIProjectInputProps> = ({
                 {isAnalyzing ? (
                   <>
                     <span className="w-3.5 h-3.5 border-2 border-[#FFF9F3] border-t-transparent rounded-full animate-spin" />
-                    <span>RICOZ is synthesizing your project...</span>
+                    <span>KRAFTYN is synthesizing your project...</span>
                   </>
                 ) : (
                   <>

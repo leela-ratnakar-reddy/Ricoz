@@ -172,7 +172,7 @@ export function HeroMatchingDemo() {
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
             <span className="text-white font-semibold tracking-wider text-[11px] uppercase">
-              RICOZ MATCH ENGINE // v3.2
+              KRAFTYN MATCH ENGINE // v3.2
             </span>
           </div>
 
@@ -303,7 +303,7 @@ export function HeroMatchingDemo() {
             <div className="relative w-16 h-16 rounded-full bg-surface-elevated border-2 border-accent/60 shadow-glow flex flex-col items-center justify-center p-2">
               <BrandMark size={24} withGlow={false} />
               <span className="text-[8px] font-mono font-bold tracking-widest text-accent uppercase mt-0.5">
-                RICOZ
+                KRAFTYN
               </span>
             </div>
           </div>
@@ -597,7 +597,7 @@ export function HeroMatchingDemo() {
         <div className="flex items-center justify-between pb-3 mb-4 border-b border-surface-border text-xs font-mono">
           <div className="flex items-center gap-1.5 text-accent text-[11px] font-bold">
             <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-            <span>RICOZ MATCH DEMO</span>
+            <span>KRAFTYN MATCH DEMO</span>
           </div>
           <div className="flex items-center gap-1">
             {STAGES.map((st) => (

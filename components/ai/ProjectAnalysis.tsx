@@ -295,7 +295,7 @@ export const ProjectAnalysis: React.FC<ProjectAnalysisProps> = ({
               <TrendingUp className="w-3.5 h-3.5 text-accent" />
               INFERRED STRATEGIC NEEDS
             </span>
-            <span className="text-[10px] font-mono text-taupe">RICOZ AI Reasoning</span>
+            <span className="text-[10px] font-mono text-taupe">KRAFTYN AI Reasoning</span>
           </div>
           <div className="space-y-2.5">
             {analysis.inferredRequirementsWithConfidence && analysis.inferredRequirementsWithConfidence.length > 0 ? (

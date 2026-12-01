@@ -101,7 +101,18 @@ export default function DesignerDashboardPage() {
 
   if (!designer) return null;
 
-  const profileCompletion = 90; // 90% completed
+  const completenessFields = [
+    Boolean(designer.name),
+    Boolean(designer.title),
+    Boolean(designer.bio),
+    Boolean(designer.location),
+    Boolean(designer.dayRate),
+    Boolean(designer.skills && designer.skills.length > 0),
+    Boolean(designer.portfolio && designer.portfolio.length > 0),
+  ];
+  const profileCompletion = Math.round(
+    (completenessFields.filter(Boolean).length / completenessFields.length) * 100
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-accent selection:text-[#FFF9F3]">
@@ -122,7 +133,7 @@ export default function DesignerDashboardPage() {
                 Studio Overview — {designer.name}
               </h1>
               <p className="text-xs text-muted font-mono mt-1">
-                {designer.role} • {designer.dayRate} • Verified Senior Status
+                {designer.role} • {designer.dayRate} • {designer.verified ? "Verified Talent" : "Verification Pending"}
               </p>
             </div>
 

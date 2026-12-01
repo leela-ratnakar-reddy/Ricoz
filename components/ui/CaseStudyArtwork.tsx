@@ -54,7 +54,7 @@ export const CaseStudyArtwork: React.FC<CaseStudyArtworkProps> = ({
             </div>
             <div className="flex items-center gap-1.5 text-[10px] font-sans text-[#76665F]">
               <EditorialStar size={10} color="#541719" />
-              <span>RICOZ CURATED</span>
+              <span>KRAFTYN CURATED</span>
             </div>
           </div>
 

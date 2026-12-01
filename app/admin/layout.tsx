@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import { AdminLayoutShell } from "@/components/admin/AdminLayoutShell";
 
 export const metadata: Metadata = {
-  title: "RICOZ Admin — Operations Management Suite",
+  title: "KRAFTYN Admin — Operations Management Suite",
   description: "Internal operations and platform control for authorized team members.",
   robots: {
     index: false,

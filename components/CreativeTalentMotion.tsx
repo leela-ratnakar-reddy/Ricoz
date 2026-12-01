@@ -221,7 +221,7 @@ export function CreativeTalentMotion() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8">
             <div className="space-y-3">
               <span className="text-[11px] font-mono uppercase tracking-widest text-accent font-semibold block">
-                RICOZ / CREATIVE NETWORK
+                KRAFTYN / CREATIVE NETWORK
               </span>
               <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.05] uppercase font-sans">
                 CREATIVE<br />

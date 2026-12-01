@@ -150,6 +150,12 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           permission: "tasks.view",
         },
         {
+          label: "Trust & Marketplace",
+          href: "/admin/marketplace",
+          icon: ShieldCheck,
+          permission: "users.view",
+        },
+        {
           label: "Platform Users",
           href: "/admin/users",
           icon: Users,
@@ -299,7 +305,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             </div>
             <div className="flex flex-col">
               <span className="text-sm font-black tracking-tight text-white font-sans flex items-center gap-1.5">
-                RICOZ <span className="text-[10px] font-mono text-red-500 font-bold px-1 py-0.2 bg-red-950/80 border border-red-900/50 rounded">ADMIN</span>
+                KRAFTYN <span className="text-[10px] font-mono text-red-500 font-bold px-1 py-0.2 bg-red-950/80 border border-red-900/50 rounded">ADMIN</span>
               </span>
               <span className="text-[10px] text-slate-500 font-mono tracking-wider">OPERATIONS SUITE</span>
             </div>
@@ -390,7 +396,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     View Live Website
                   </div>
                   <div className="text-[9px] text-slate-400 font-mono">
-                    Public RICOZ Experience
+                    Public KRAFTYN Experience
                   </div>
                 </div>
               </div>
@@ -411,7 +417,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   {user?.fullName || "Admin User"}
                 </div>
                 <div className="text-[10px] text-slate-400 font-mono truncate">
-                  {user?.email || "admin@ricoz.io"}
+                  {user?.email || "admin@kraftyn.io"}
                 </div>
               </div>
             </div>

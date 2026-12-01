@@ -53,11 +53,11 @@ export const ProductShowcaseSection: React.FC = () => {
             </div>
 
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-black tracking-tight text-[#38241F] leading-tight">
-              See RICOZ In Action.
+              See KRAFTYN In Action.
             </h2>
 
             <p className="text-base sm:text-lg text-[#76665F] leading-relaxed font-sans font-normal">
-              Instead of browsing generic freelancer profiles or sending blind inquiries, RICOZ structures your creative mandate into concrete disciplines, sector experience, and deliverable milestones.
+              Instead of browsing generic freelancer profiles or sending blind inquiries, KRAFTYN structures your creative mandate into concrete disciplines, sector experience, and deliverable milestones.
             </p>
 
             <div className="space-y-3.5 pt-2">
@@ -215,7 +215,7 @@ export const ProductShowcaseSection: React.FC = () => {
             </h2>
 
             <p className="text-base sm:text-lg text-[#76665F] leading-relaxed font-sans font-normal">
-              Great creative execution requires specialized focus. RICOZ gives you access to pre-vetted professionals across 19 critical creative disciplines.
+              Great creative execution requires specialized focus. KRAFTYN gives you access to pre-vetted professionals across 19 critical creative disciplines.
             </p>
 
             {/* Discipline Pills */}

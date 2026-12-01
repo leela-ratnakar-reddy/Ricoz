@@ -60,11 +60,70 @@ function TalentDirectoryInner() {
     setCurrentPage(1);
   };
 
-  const allTalent = useMemo(() => getCanonicalTalentProfiles(), []);
+  const curatedTalent = useMemo(() => getCanonicalTalentProfiles(), []);
+  const [dbTalent, setDbTalent] = useState<TalentProfile[]>([]);
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [withPortfolioOnly, setWithPortfolioOnly] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/public/talent?limit=50")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && Array.isArray(data.talents)) {
+          const mapped: (TalentProfile & { _verified?: boolean; _portfolioCount?: number })[] =
+            data.talents.map((t: any) => ({
+              id: t.id,
+              name: t.name || "Creative Specialist",
+              role: t.title || "Creative Director",
+              experience: Number(t.experienceYears || 0),
+              location: t.location || "Remote",
+              availability:
+                t.availability === "Busy"
+                  ? "Busy"
+                  : t.availability === "Limited Availability"
+                    ? "Limited Availability"
+                    : "Available",
+              skills: Array.isArray(t.skills) && t.skills.length > 0 ? t.skills : ["Brand Strategy"],
+              specializations: Array.isArray(t.specializations) ? t.specializations : [],
+              industries: Array.isArray(t.industries) && t.industries.length > 0 ? t.industries : ["Brand & Digital"],
+              projectTypes: ["Brand Identity"],
+              tools: [],
+              workMode: ["Remote"],
+              languages: ["English"],
+              portfolioTags: [],
+              bio: t.bio || "Registered KRAFTYN marketplace specialist.",
+              hourlyRate: t.hourlyRate || "Contact for rate",
+              portfolio: [],
+              initials: (t.name || "K").slice(0, 2).toUpperCase(),
+              featured: Boolean(t.isVerified),
+              isCurated: false,
+              profileImage: t.avatarUrl || undefined,
+              _verified: Boolean(t.isVerified),
+              _portfolioCount: Number(t.portfolioCount || 0),
+            }));
+          setDbTalent(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const allTalent = useMemo(() => {
+    const existingIds = new Set(curatedTalent.map((t) => t.id));
+    return [...curatedTalent, ...dbTalent.filter((d) => !existingIds.has(d.id))];
+  }, [curatedTalent, dbTalent]);
 
   // Filter and sort talent profiles deterministically
   const filteredTalent = useMemo(() => {
     let result = [...allTalent];
+
+    if (verifiedOnly) {
+      result = result.filter((t: any) => Boolean(t.featured || t._verified));
+    }
+    if (withPortfolioOnly) {
+      result = result.filter(
+        (t: any) => (t.portfolio && t.portfolio.length > 0) || Number(t._portfolioCount || 0) > 0
+      );
+    }
 
     // 1. Text Search (name, role, bio, skills, tools, industries)
     if (filters.search.trim()) {
@@ -153,7 +212,7 @@ function TalentDirectoryInner() {
     }
 
     return result;
-  }, [allTalent, filters]);
+  }, [allTalent, filters, verifiedOnly, withPortfolioOnly]);
 
   // Pagination slicing
   const totalPages = Math.max(1, Math.ceil(filteredTalent.length / pageSize));
@@ -200,7 +259,7 @@ function TalentDirectoryInner() {
                 <span>AI MATCHING ENGINE V3.1</span>
               </div>
               <p className="text-xs text-[#76665F] mb-3 leading-relaxed font-sans">
-                Have a specific client brief? Let RICOZ AI analyze your scope and match a balanced 5-role squad.
+                Have a specific client brief? Let KRAFTYN AI analyze your scope and match a balanced 5-role squad.
               </p>
               <Link
                 href="/ai-match"
@@ -236,7 +295,35 @@ function TalentDirectoryInner() {
               of <span className="font-semibold text-[#38241F]">{filteredTalent.length}</span> vetted specialists
             </p>
 
-            <div className="flex items-center gap-2 text-xs text-[#76665F]">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#76665F]">
+              <button
+                type="button"
+                onClick={() => {
+                  setVerifiedOnly((v) => !v);
+                  setCurrentPage(1);
+                }}
+                className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                  verifiedOnly
+                    ? "bg-[#541719] text-[#FFF9F3] border-[#541719]"
+                    : "bg-white border-[#E6D8CF] text-[#76665F] hover:bg-[#FFF9F3]"
+                }`}
+              >
+                Verified Only
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setWithPortfolioOnly((v) => !v);
+                  setCurrentPage(1);
+                }}
+                className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                  withPortfolioOnly
+                    ? "bg-[#541719] text-[#FFF9F3] border-[#541719]"
+                    : "bg-white border-[#E6D8CF] text-[#76665F] hover:bg-[#FFF9F3]"
+                }`}
+              >
+                With Portfolio
+              </button>
               <span>Per page:</span>
               {[12, 24, 48].map((size) => (
                 <button

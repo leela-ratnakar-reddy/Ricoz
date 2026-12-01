@@ -17,23 +17,31 @@ export const Wordmark: React.FC<WordmarkProps> = ({
   withLink = true,
   variant = "editorial",
 }) => {
-  const textColor = "text-[#38241F]";
-  const dotColor = "bg-[#541719]";
+  const heightPx = Math.max(markSize + 4, 28);
 
-  const content = (
-    <div className={`inline-flex items-center gap-2.5 group select-none ${className}`}>
-      <BrandMark
-        size={markSize}
-        variant={variant}
-        withGlow
-        className="transition-transform duration-300 group-hover:scale-105"
-      />
-      <span className={`font-serif font-black tracking-tight ${textColor} flex items-center ${textSize}`}>
-        RICOZ
-        <span className={`w-1.5 h-1.5 rounded-full ${dotColor} ml-1.5 inline-block group-hover:scale-125 transition-transform`} />
-      </span>
-    </div>
-  );
+  const content =
+    variant === "dark" ? (
+      <div className={`inline-flex items-center gap-2.5 group select-none ${className}`}>
+        <BrandMark
+          size={markSize}
+          variant={variant}
+          withGlow
+          className="transition-transform duration-300 group-hover:scale-105"
+        />
+        <span className={`font-serif font-black tracking-tight text-white flex items-center ${textSize}`}>
+          KRAFTYN
+        </span>
+      </div>
+    ) : (
+      <div className={`inline-flex items-center group select-none ${className}`}>
+        <img
+          src="/images/kraftyn-logo.png"
+          alt="KRAFTYN"
+          style={{ height: `${heightPx}px`, width: "auto" }}
+          className="object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+        />
+      </div>
+    );
 
   if (withLink) {
     return (

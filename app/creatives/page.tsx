@@ -62,7 +62,7 @@ export default function ForCreativesPage() {
             </h1>
 
             <p className="text-base sm:text-lg text-muted leading-relaxed font-sans">
-              RICOZ provides premier independent Creative Directors, Brand Strategists, and Typographers with direct access to ambitious enterprise clients.
+              KRAFTYN provides premier independent Creative Directors, Brand Strategists, and Typographers with direct access to ambitious enterprise clients.
             </p>
 
             <div className="pt-4 flex flex-col sm:flex-row gap-4">

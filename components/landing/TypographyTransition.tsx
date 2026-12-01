@@ -41,7 +41,7 @@ export function TypographyTransition() {
           </h2>
 
           <p className="mt-8 text-base sm:text-xl text-brand-secondary max-w-2xl mx-auto leading-relaxed font-sans">
-            Traditional agency models are slowed down by bureaucracy. Freelance platforms are plagued by unverified noise. Ricoz is the high-velocity intelligence layer connecting enterprise ambition with vetted creative leadership.
+            Traditional agency models are slowed down by bureaucracy. Freelance platforms are plagued by unverified noise. Kraftyn is the high-velocity intelligence layer connecting enterprise ambition with vetted creative leadership.
           </p>
 
           <div className="mt-14 flex flex-wrap items-center justify-center gap-8 sm:gap-16 font-mono text-xs text-brand-muted">

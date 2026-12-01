@@ -2,87 +2,119 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { getCurrentUserSession } from "@/lib/auth/userAuth";
 import { getDb } from "@/lib/admin/db";
+import { isMissingSchemaError, parsePagination, safeJsonParse } from "@/lib/marketplace/dbHelper";
+import { dispatchNotification } from "@/lib/marketplace/notifications";
 
 export const dynamic = "force-dynamic";
 
 /**
  * GET /api/user/projects
- * Retrieves projects relevant to the current user:
- * - For company accounts: projects owned by the company.
- * - For talent accounts: open/discoverable project opportunities.
+ * Retrieves opportunities/projects with optional search & filters:
+ * - Company accounts: opportunities owned by the company (all statuses).
+ * - Talent accounts: discoverable opportunities (status IN ('Matching', 'Active', 'Discovery', 'Published')).
  */
 export async function GET(req: NextRequest) {
   try {
     const session = await getCurrentUserSession();
     if (!session) {
-      return NextResponse.json(
-        { success: false, error: "Authentication required" },
-        { status: 401 }
-      );
+      return NextResponse.json({ success: false, error: "Authentication required" }, { status: 401 });
     }
 
     const db = getDb();
     const { searchParams } = new URL(req.url);
-    const filter = searchParams.get("filter") || "all";
+    const { page, limit, offset } = parsePagination(searchParams, 20, 50);
+    const q = (searchParams.get("q") || "").trim().toLowerCase();
+    const statusFilter = (searchParams.get("status") || "").trim().toLowerCase();
+    const arrangementFilter = (searchParams.get("arrangement") || "").trim().toLowerCase();
+    const industryFilter = (searchParams.get("industry") || "").trim().toLowerCase();
+    const skillFilter = (searchParams.get("skill") || "").trim().toLowerCase();
 
     try {
       let rows: any[] = [];
       if (session.accountType === "company") {
         rows = (await db.prepare(`
-          SELECT * FROM client_projects
-          WHERE company_user_id = ?
-          ORDER BY created_at DESC
+          SELECT p.*,
+                 (SELECT COUNT(*)::int FROM project_applications a WHERE a.project_id = p.id) as applicant_count
+          FROM client_projects p
+          WHERE p.company_user_id = ?
+          ORDER BY p.created_at DESC
         `).all(session.userId)) as any[];
       } else {
-        // Talent users see matching / discoverable opportunities
         rows = (await db.prepare(`
-          SELECT * FROM client_projects
-          WHERE status IN ('Matching', 'Active', 'Discovery')
-          ORDER BY created_at DESC
+          SELECT p.*,
+                 cp.verification_status as company_verification_status,
+                 cp.website_url as company_website,
+                 cp.industry as company_industry,
+                 (SELECT COUNT(*)::int FROM project_applications a WHERE a.project_id = p.id) as applicant_count
+          FROM client_projects p
+          LEFT JOIN company_profiles cp ON cp.user_id = p.company_user_id
+          WHERE p.status IN ('Matching', 'Active', 'Discovery', 'Published')
+          ORDER BY p.created_at DESC
         `).all()) as any[];
       }
 
+      const filtered = rows.filter((row) => {
+        if (statusFilter && statusFilter !== "all" && String(row.status || "").toLowerCase() !== statusFilter) {
+          return false;
+        }
+        if (arrangementFilter && String(row.work_arrangement || "remote").toLowerCase() !== arrangementFilter) {
+          return false;
+        }
+        if (industryFilter && !String(row.industry || "").toLowerCase().includes(industryFilter)) {
+          return false;
+        }
+        if (skillFilter) {
+          const skills = [
+            ...safeJsonParse<string[]>(row.required_skills, []),
+            ...safeJsonParse<string[]>(row.required_services, []),
+          ];
+          if (!skills.some((s) => s.toLowerCase().includes(skillFilter))) return false;
+        }
+        if (q) {
+          const text = `${row.title} ${row.company_name} ${row.industry} ${row.project_brief} ${row.description || ""}`.toLowerCase();
+          if (!text.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const total = filtered.length;
+      const paginated = filtered.slice(offset, offset + limit);
+
       return NextResponse.json({
         success: true,
-        projects: rows,
+        projects: paginated,
+        pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
       });
     } catch (dbErr: any) {
-      const errMsg = String(dbErr?.message || "");
-      if (errMsg.includes("does not exist") || errMsg.includes("42P01")) {
-        // Table not yet migrated to PostgreSQL
-        return NextResponse.json({
-          success: true,
-          projects: [],
-          pendingMigration: true,
-          note: "client_projects table pending migration execution.",
-        });
+      if (isMissingSchemaError(dbErr)) {
+        // Fallback query without V5 join columns if migration 004 hasn't run yet
+        try {
+          const fallbackRows = session.accountType === "company"
+            ? ((await db.prepare(`SELECT * FROM client_projects WHERE company_user_id = ? ORDER BY created_at DESC`).all(session.userId)) as any[])
+            : ((await db.prepare(`SELECT * FROM client_projects WHERE status IN ('Matching', 'Active', 'Discovery', 'Published') ORDER BY created_at DESC`).all()) as any[]);
+          return NextResponse.json({ success: true, projects: fallbackRows });
+        } catch {
+          return NextResponse.json({ success: true, projects: [], pendingMigration: true });
+        }
       }
       throw dbErr;
     }
   } catch (error: any) {
     console.error("GET /api/user/projects error:", error);
-    return NextResponse.json(
-      { success: false, error: "Failed to retrieve projects." },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: "Failed to retrieve projects." }, { status: 500 });
   }
 }
 
 /**
  * POST /api/user/projects
- * Creates a new client project brief / mandate.
- * Requires an authenticated 'company' account.
+ * Creates a new opportunity / client project brief (supports both Draft and Active/Published).
  */
 export async function POST(req: NextRequest) {
   try {
     const session = await getCurrentUserSession();
     if (!session) {
-      return NextResponse.json(
-        { success: false, error: "Authentication required" },
-        { status: 401 }
-      );
+      return NextResponse.json({ success: false, error: "Authentication required" }, { status: 401 });
     }
-
     if (session.accountType !== "company") {
       return NextResponse.json(
         { success: false, error: "Only enterprise company accounts can create project briefs." },
@@ -107,13 +139,25 @@ export async function POST(req: NextRequest) {
       preferredStyles = [],
       availabilityRequirement = "Immediate",
       projectBrief = "",
+      // V5.0 extended fields
+      description = "",
+      requiredSkills = [],
+      preferredSkills = [],
+      experienceLevel = "senior",
+      budgetType = "fixed",
+      minBudget = null,
+      maxBudget = null,
+      duration = "",
+      deadline = null,
+      workArrangement = "remote",
+      openings = 1,
+      category = "Design & Brand",
+      requiredDeliverables = [],
+      screeningQuestions = [],
     } = body;
 
     if (!title || typeof title !== "string" || title.trim().length < 3) {
-      return NextResponse.json(
-        { success: false, error: "Project title must be at least 3 characters." },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: "Project title must be at least 3 characters." }, { status: 400 });
     }
 
     const db = getDb();
@@ -137,20 +181,40 @@ export async function POST(req: NextRequest) {
       required_services: requiredServices,
       preferred_styles: preferredStyles,
       availability_requirement: String(availabilityRequirement).trim(),
-      project_brief: String(projectBrief).trim(),
+      project_brief: String(projectBrief || description).trim(),
+      description: String(description || projectBrief).trim(),
+      required_skills: requiredSkills,
+      preferred_skills: preferredSkills,
+      experience_level: String(experienceLevel),
+      budget_type: budgetType === "hourly" ? "hourly" : "fixed",
+      min_budget: minBudget !== null ? Number(minBudget) : null,
+      max_budget: maxBudget !== null ? Number(maxBudget) : null,
+      duration: String(duration || timeline).trim(),
+      deadline,
+      work_arrangement: ["remote", "hybrid", "onsite"].includes(workArrangement) ? workArrangement : "remote",
+      openings: Math.max(1, Number(openings) || 1),
+      category: String(category).trim(),
+      required_deliverables: requiredDeliverables,
+      screening_questions: screeningQuestions,
       created_at: now,
       updated_at: now,
     };
 
-    let tableExists = true;
     try {
       await db.prepare(`
         INSERT INTO client_projects (
           id, company_user_id, title, company_name, industry, status,
           timeline, start_date, budget_range, budget_tier, rebranding_goals,
           target_audience, brand_personality, required_services, preferred_styles,
-          availability_requirement, project_brief, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?::jsonb, ?::jsonb, ?::jsonb, ?, ?, NOW(), NOW())
+          availability_requirement, project_brief,
+          description, required_skills, preferred_skills, experience_level, budget_type,
+          min_budget, max_budget, duration, deadline, work_arrangement, openings,
+          category, required_deliverables, screening_questions,
+          created_at, updated_at
+        ) VALUES (
+          ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?::jsonb, ?::jsonb, ?::jsonb, ?, ?,
+          ?, ?::jsonb, ?::jsonb, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, NOW(), NOW()
+        )
       `).run(
         newProject.id,
         newProject.company_user_id,
@@ -168,69 +232,87 @@ export async function POST(req: NextRequest) {
         JSON.stringify(newProject.required_services),
         JSON.stringify(newProject.preferred_styles),
         newProject.availability_requirement,
-        newProject.project_brief
+        newProject.project_brief,
+        newProject.description,
+        JSON.stringify(newProject.required_skills),
+        JSON.stringify(newProject.preferred_skills),
+        newProject.experience_level,
+        newProject.budget_type,
+        newProject.min_budget,
+        newProject.max_budget,
+        newProject.duration,
+        newProject.deadline,
+        newProject.work_arrangement,
+        newProject.openings,
+        newProject.category,
+        JSON.stringify(newProject.required_deliverables),
+        JSON.stringify(newProject.screening_questions)
       );
     } catch (insertErr: any) {
-      const errMsg = String(insertErr?.message || "");
-      if (errMsg.includes("does not exist") || errMsg.includes("42P01")) {
-        tableExists = false;
+      if (isMissingSchemaError(insertErr)) {
+        // Fallback insert using existing V4 columns only
+        await db.prepare(`
+          INSERT INTO client_projects (
+            id, company_user_id, title, company_name, industry, status,
+            timeline, start_date, budget_range, budget_tier, rebranding_goals,
+            target_audience, brand_personality, required_services, preferred_styles,
+            availability_requirement, project_brief, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?::jsonb, ?::jsonb, ?::jsonb, ?, ?, NOW(), NOW())
+        `).run(
+          newProject.id,
+          newProject.company_user_id,
+          newProject.title,
+          newProject.company_name,
+          newProject.industry,
+          newProject.status,
+          newProject.timeline,
+          newProject.start_date,
+          newProject.budget_range,
+          newProject.budget_tier,
+          JSON.stringify(newProject.rebranding_goals),
+          newProject.target_audience,
+          JSON.stringify(newProject.brand_personality),
+          JSON.stringify(newProject.required_services),
+          JSON.stringify(newProject.preferred_styles),
+          newProject.availability_requirement,
+          newProject.project_brief
+        );
       } else {
         throw insertErr;
       }
     }
 
-    // Always record mandate into public website enquiries so admin team sees it immediately
-    try {
-      const enquiryId = crypto.randomUUID();
-      await db.prepare(`
-        INSERT INTO website_enquiries (
-          id, full_name, email, company, mandate_type, timeline,
-          project_brief, budget_range, status, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', NOW(), NOW())
-      `).run(
-        enquiryId,
-        session.fullName,
-        session.email,
-        newProject.company_name,
-        newProject.title,
-        newProject.timeline,
-        `Rebrand Mandate: ${newProject.project_brief || newProject.title}. Services: ${JSON.stringify(newProject.required_services)}.`,
-        newProject.budget_range
-      );
+    // Notify operations team on published opportunities (not drafts)
+    if (String(newProject.status).toLowerCase() !== "draft") {
+      try {
+        const adminLead = (await db
+          .prepare("SELECT id FROM admin_users WHERE role IN ('super_admin', 'ops_admin') AND status = 'active' LIMIT 1")
+          .get()) as { id: string } | undefined;
 
-      // Notify operations lead
-      const adminLead = (await db.prepare(
-        "SELECT id FROM admin_users WHERE role IN ('super_admin', 'ops_admin') AND status = 'active' LIMIT 1"
-      ).get()) as { id: string } | undefined;
-
-      if (adminLead) {
-        await db.prepare(`
-          INSERT INTO notifications (id, user_id, title, message, type, link, is_read, created_at)
-          VALUES (?, ?, 'New Enterprise Mandate Published', ?, 'system', '/admin/website?tab=enquiries', FALSE, NOW())
-        `).run(
-          crypto.randomUUID(),
-          adminLead.id,
-          `${newProject.company_name} published project: "${newProject.title}"`
-        );
+        if (adminLead) {
+          await dispatchNotification({
+            userId: adminLead.id,
+            title: "New Enterprise Mandate Published",
+            message: `${newProject.company_name} published opportunity: "${newProject.title}"`,
+            type: "opportunity",
+            link: "/admin/opportunities",
+          });
+        }
+      } catch {
+        // Non-blocking
       }
-    } catch (enquiryErr) {
-      console.warn("Could not dual-sync project to website_enquiries:", enquiryErr);
     }
 
     return NextResponse.json(
       {
         success: true,
         project: newProject,
-        pendingMigration: !tableExists,
-        message: "Project mandate successfully registered.",
+        message: String(newProject.status).toLowerCase() === "draft" ? "Draft saved." : "Opportunity published successfully.",
       },
       { status: 201 }
     );
   } catch (error: any) {
     console.error("POST /api/user/projects error:", error);
-    return NextResponse.json(
-      { success: false, error: "Failed to create project mandate." },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: "Failed to create project mandate." }, { status: 500 });
   }
 }

@@ -196,7 +196,7 @@ function SignupForm() {
         <p className="text-xs text-muted max-w-sm mx-auto font-sans">
           {verificationPending
             ? `Enter the 6-digit confirmation code dispatched to ${registeredEmail}`
-            : "Select your role in the RICOZ ecosystem to establish your verified profile."}
+            : "Select your role in the KRAFTYN ecosystem to establish your verified profile."}
         </p>
       </div>
 
@@ -475,7 +475,7 @@ function SignupForm() {
             {/* SIGN IN LINK */}
             <div className="text-center pt-3 border-t border-[#E6D8CF]">
               <span className="text-xs text-muted font-sans">
-                Already registered with RICOZ?{" "}
+                Already registered with KRAFTYN?{" "}
                 <Link href="/login" className="text-accent font-bold font-mono hover:underline">
                   Sign in &rarr;
                 </Link>

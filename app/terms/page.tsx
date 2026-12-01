@@ -7,7 +7,7 @@ import { EditorialStar, ContourFlourish } from "@/components/ui/EditorialDecorat
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — RICOZ",
+  title: "Terms of Service — KRAFTYN",
   description: "Enterprise mandate terms, milestone sprint structures, mutual NDA safeguards, and intellectual property transfer guidelines.",
 };
 
@@ -31,7 +31,7 @@ export default function TermsPage() {
             </div>
 
             <h1 className="font-serif text-3xl sm:text-5xl font-normal tracking-tight text-espresso leading-[1.15]">
-              RICOZ Terms of Service
+              KRAFTYN Terms of Service
             </h1>
 
             <p className="text-xs sm:text-sm text-taupe font-mono">
@@ -39,7 +39,7 @@ export default function TermsPage() {
             </p>
 
             <p className="text-base text-muted leading-relaxed font-sans pt-2">
-              These Terms of Service (&quot;Terms&quot;) govern the use of the RICOZ platform and services provided by RICOZ Collective Inc. (&quot;RICOZ&quot;, &quot;we&quot;, or &quot;us&quot;) to enterprise clients (&quot;Clients&quot;) and verified independent creative directors and specialists (&quot;Specialists&quot;).
+              These Terms of Service (&quot;Terms&quot;) govern the use of the KRAFTYN platform and services provided by KRAFTYN Collective Inc. (&quot;KRAFTYN&quot;, &quot;we&quot;, or &quot;us&quot;) to enterprise clients (&quot;Clients&quot;) and verified independent creative directors and specialists (&quot;Specialists&quot;).
             </p>
           </div>
 
@@ -52,10 +52,10 @@ export default function TermsPage() {
                 <span>Platform Purpose & Engagement Model</span>
               </h2>
               <p className="text-muted text-sm leading-relaxed">
-                RICOZ is a curated creative operations platform connecting enterprise organizations with premier independent Creative Directors, Brand Strategists, and Specialized Design Teams for high-impact brand, packaging, and digital product mandates.
+                KRAFTYN is a curated creative operations platform connecting enterprise organizations with premier independent Creative Directors, Brand Strategists, and Specialized Design Teams for high-impact brand, packaging, and digital product mandates.
               </p>
               <p className="text-muted text-sm leading-relaxed">
-                Specialists operate as independent studio principals and creative professionals. RICOZ provides deterministic matching, milestone structuring, mutual NDA facilitation, and operational governance tools.
+                Specialists operate as independent studio principals and creative professionals. KRAFTYN provides deterministic matching, milestone structuring, mutual NDA facilitation, and operational governance tools.
               </p>
             </section>
 
@@ -114,8 +114,8 @@ export default function TermsPage() {
               </h2>
               <p className="text-muted text-sm leading-relaxed">
                 Questions regarding platform terms, bespoke master services agreements (MSAs), or compliance frameworks may be directed to{" "}
-                <a href="mailto:concierge@ricoz.io" className="text-accent underline font-semibold hover:text-[#3E1012]">
-                  concierge@ricoz.io
+                <a href="mailto:concierge@kraftyn.io" className="text-accent underline font-semibold hover:text-[#3E1012]">
+                  concierge@kraftyn.io
                 </a>
                 .
               </p>

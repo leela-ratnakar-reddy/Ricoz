@@ -65,6 +65,15 @@ export default function CreateProjectPage() {
   const [timeline, setTimeline] = useState("8-10 weeks");
   const [startDate, setStartDate] = useState("Within 2 weeks");
   const [availabilityRequirement, setAvailabilityRequirement] = useState("Available now");
+  const [roughBriefIdea, setRoughBriefIdea] = useState("");
+  const [aiBriefGenerating, setAiBriefGenerating] = useState(false);
+  const [aiBriefResult, setAiBriefResult] = useState<{
+    description?: string;
+    deliverables?: string[];
+    screeningQuestions?: string[];
+    milestones?: string[];
+    notice?: string;
+  } | null>(null);
 
   const goalOptions = [
     "New positioning",
@@ -103,7 +112,42 @@ export default function CreateProjectPage() {
     if (step > 1) setStep(step - 1);
   };
 
-  const handleFinalSubmit = async (e: React.FormEvent) => {
+  const handleAiBriefGenerate = async () => {
+    setAiBriefGenerating(true);
+    setAiBriefResult(null);
+    try {
+      const res = await fetch("/api/ai/marketplace-assist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "generate_opportunity_brief",
+          roughIdea: roughBriefIdea.trim() || `${title} for ${companyName} in ${industry}`,
+          requiredSkills: requiredServices,
+          expectedResults: rebrandingGoals.join(", "),
+          duration: timeline,
+        }),
+      });
+      const data = await res.json();
+      if (data?.success && data?.draft) {
+        const d = data.draft;
+        if (d.title) setTitle(d.title);
+        if (d.description) setTargetAudience(d.description);
+        setAiBriefResult({
+          description: d.description,
+          deliverables: d.expectedDeliverables || [],
+          screeningQuestions: d.screeningQuestions || [],
+          milestones: d.suggestedMilestones || [],
+          notice: d.aiNotice,
+        });
+      }
+    } catch {
+      // keep manual form working
+    } finally {
+      setAiBriefGenerating(false);
+    }
+  };
+
+  const handleFinalSubmit = async (e: React.FormEvent, asDraft = false) => {
     e.preventDefault();
 
     const projectPayload = {
@@ -111,7 +155,7 @@ export default function CreateProjectPage() {
       companyName,
       title,
       industry,
-      status: "Discovery" as const,
+      status: (asDraft ? "Draft" : "Discovery") as "Draft" | "Discovery",
       timeline,
       startDate,
       budgetRange,
@@ -122,6 +166,10 @@ export default function CreateProjectPage() {
       requiredServices,
       preferredStyles,
       availabilityRequirement,
+      description: aiBriefResult?.description || targetAudience,
+      expectedDeliverables: aiBriefResult?.deliverables || [],
+      screeningQuestions: aiBriefResult?.screeningQuestions || [],
+      isDraft: asDraft,
     };
 
     // 1. Persist directly to PostgreSQL backend
@@ -202,8 +250,45 @@ export default function CreateProjectPage() {
                     Project Basics
                   </h2>
                   <p className="text-xs sm:text-sm text-brand-secondary mt-1">
-                    Establish the primary identity of your rebranding initiative.
+                    Establish the primary identity of your rebranding initiative, or use the AI Opportunity Brief Generator.
                   </p>
+                </div>
+
+                {/* AI OPPORTUNITY BRIEF GENERATOR */}
+                <div className="p-4 rounded-xl bg-surface-elevated border border-accent/30 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-mono text-accent uppercase">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>AI Opportunity Brief Generator</span>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      disabled={aiBriefGenerating}
+                      onClick={handleAiBriefGenerate}
+                    >
+                      {aiBriefGenerating ? "Generating Brief..." : "Generate Structured Brief"}
+                    </Button>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={roughBriefIdea}
+                    onChange={(e) => setRoughBriefIdea(e.target.value)}
+                    placeholder="Describe your rough idea (e.g., Rebranding an enterprise AI logistics suite with visual system & web guidelines over 8 weeks)..."
+                    className="w-full p-2.5 bg-surface border border-surface-border rounded text-xs text-brand placeholder-brand-muted focus:outline-none focus:border-accent/40"
+                  />
+                  {aiBriefResult && (
+                    <div className="text-[11px] font-mono text-brand-secondary space-y-1">
+                      {aiBriefResult.notice && <p className="text-accent">{aiBriefResult.notice}</p>}
+                      {aiBriefResult.deliverables && aiBriefResult.deliverables.length > 0 && (
+                        <p>Deliverables drafted: {aiBriefResult.deliverables.join(" • ")}</p>
+                      )}
+                      {aiBriefResult.milestones && aiBriefResult.milestones.length > 0 && (
+                        <p>Suggested milestones: {aiBriefResult.milestones.join(" -> ")}</p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-4">
@@ -561,7 +646,7 @@ export default function CreateProjectPage() {
                 <div className="p-4 bg-accent/10 border border-accent/20 rounded-lg flex items-center gap-3">
                   <CheckCircle2 className="w-5 h-5 text-accent shrink-0" />
                   <p className="text-xs text-brand leading-relaxed font-light">
-                    Upon creation, Ricoz will calculate matching Creative Directors and rank them by domain compatibility.
+                    Upon creation, Kraftyn will calculate matching Creative Directors and rank them by domain compatibility.
                   </p>
                 </div>
               </div>
@@ -594,14 +679,24 @@ export default function CreateProjectPage() {
                   Next Step
                 </Button>
               ) : (
-                <Button
-                  type="button"
-                  size="md"
-                  onClick={handleFinalSubmit}
-                  icon={<Sparkles className="w-4 h-4" />}
-                >
-                  Create Project & Run Matcher
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="md"
+                    onClick={(e) => handleFinalSubmit(e, true)}
+                  >
+                    Save as Draft
+                  </Button>
+                  <Button
+                    type="button"
+                    size="md"
+                    onClick={(e) => handleFinalSubmit(e, false)}
+                    icon={<Sparkles className="w-4 h-4" />}
+                  >
+                    Publish & Run Matcher
+                  </Button>
+                </div>
               )}
             </div>
           </div>

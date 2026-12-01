@@ -469,7 +469,7 @@ export async function executeAssistantQuery(
   let finalSource: "gemini" | "openrouter" | "heuristic" = "heuristic";
 
   if (hasApiKey) {
-    const systemPrompt = `You are RICOZ AI Assistant, an elite operations intelligence specialist for the RICOZ luxury creative marketplace.
+    const systemPrompt = `You are KRAFTYN AI Assistant, an elite operations intelligence specialist for the KRAFTYN luxury creative marketplace.
 You answer administrator questions strictly based on the provided factual database records.
 RULES:
 1. Do not invent numbers, dates, or percentages.
@@ -707,7 +707,7 @@ export async function executeTaskCopilot(
   const hasApiKey = Boolean(process.env.GEMINI_API_KEY || process.env.OPENROUTER_API_KEY);
 
   if (hasApiKey) {
-    const prompt = `You are RICOZ AI Task Copilot. Analyze this operational task:
+    const prompt = `You are KRAFTYN AI Task Copilot. Analyze this operational task:
 Title: "${sanitizePromptInput(title)}"
 Description: "${sanitizePromptInput(desc)}"
 Priority: "${priority}"
@@ -845,7 +845,7 @@ export async function executeSpecialistAgent(agentType: string, inputData?: any)
           "Milestone invoice questions during ongoing creative review",
           "Portfolio link update requests for unverified talent",
         ],
-        draftResponseTemplate: "Dear Client,\n\nThank you for reaching out to RICOZ Operations. We have received your inquiry and our enterprise coordination team is reviewing your account details. We will update this ticket within 4 business hours.\n\nWarm regards,\nRICOZ Operations Support",
+        draftResponseTemplate: "Dear Client,\n\nThank you for reaching out to KRAFTYN Operations. We have received your inquiry and our enterprise coordination team is reviewing your account details. We will update this ticket within 4 business hours.\n\nWarm regards,\nKRAFTYN Operations Support",
       };
       break;
 
@@ -964,7 +964,7 @@ export async function generateSupportIntelligence(input: {
     priority = "medium";
   }
 
-  const draftResponse = `Dear Partner,\n\nThank you for contacting RICOZ Platform Support regarding "${subject}".\n\nOur operations team has received your ticket and classified it under ${category.toUpperCase()} at ${priority.toUpperCase()} priority. We are actively investigating your request and will follow up with specific resolution steps shortly.\n\nIf you have additional supporting materials or asset links, please feel free to reply directly to this ticket.\n\nWarm regards,\nRICOZ Executive Support Team`;
+  const draftResponse = `Dear Partner,\n\nThank you for contacting KRAFTYN Platform Support regarding "${subject}".\n\nOur operations team has received your ticket and classified it under ${category.toUpperCase()} at ${priority.toUpperCase()} priority. We are actively investigating your request and will follow up with specific resolution steps shortly.\n\nIf you have additional supporting materials or asset links, please feel free to reply directly to this ticket.\n\nWarm regards,\nKRAFTYN Executive Support Team`;
 
   return {
     success: true,
@@ -1073,7 +1073,7 @@ export async function generatePlatformReport(reportType: string, dateRange: stri
 
   switch (reportType) {
     case "daily_operations":
-      title = "RICOZ 24-Hour Operations Report";
+      title = "KRAFTYN 24-Hour Operations Report";
       content = `# ${title}\n**Generated:** ${generatedAt}  \n**Scope:** Last 24 Hours\n\n## 1. Daily Telemetry\n- **New Registrations Today:** ${metrics.users.today_new || 0}\n- **Active Deliverable Tasks:** ${metrics.tasks.active_count || 0}\n- **Open Support Inquiries:** ${metrics.support.open_count || 0}\n- **Critical Blockers:** ${metrics.tasks.blocked_count || 0}\n\n## 2. Daily Recommendations\n1. Confirm milestone deadlines scheduled for today.\n2. Address any escalated customer support tickets.`;
       csvData = [
         { metric: "New Registrations Today", value: metrics.users.today_new || 0 },
@@ -1084,7 +1084,7 @@ export async function generatePlatformReport(reportType: string, dateRange: stri
       break;
 
     case "weekly_platform":
-      title = "RICOZ Weekly Platform Performance Report";
+      title = "KRAFTYN Weekly Platform Performance Report";
       content = `# ${title}\n**Generated:** ${generatedAt}  \n**Scope:** Past 7 Days\n\n## 1. Weekly Performance Summary\n- **Weekly New Users:** ${metrics.users.week_new || 0}\n- **Total Platform Accounts:** ${metrics.users.total || 0}\n- **Active Opportunity Mandates:** ${metrics.opportunities.active_count || 0}\n- **Unresolved Tasks:** ${metrics.tasks.active_count || 0} (${metrics.tasks.overdue_count || 0} overdue)\n\n## 2. Risk Factors\n- Overdue milestones require task realignment with department heads.`;
       csvData = [
         { metric: "Weekly New Users", value: metrics.users.week_new || 0 },
@@ -1096,7 +1096,7 @@ export async function generatePlatformReport(reportType: string, dateRange: stri
 
     case "monthly_business":
     default:
-      title = "RICOZ Monthly Business Operations Intelligence";
+      title = "KRAFTYN Monthly Business Operations Intelligence";
       content = `# ${title}\n**Generated:** ${generatedAt}  \n**Scope:** Past 30 Days\n\n## 1. Executive Summary\n- **Total Registered Accounts:** ${metrics.users.total || 0}\n  - Talent Accounts: ${metrics.users.talent_count || 0}\n  - Company Accounts: ${metrics.users.company_count || 0}\n  - Verified Accounts: ${metrics.users.verified_count || 0}\n  - Unverified Accounts: ${metrics.users.unverified_count || 0}\n- **Project Mandates:** ${metrics.opportunities.total || 0} (${metrics.opportunities.active_count || 0} active)\n- **Talent Proposals Submitted:** ${metrics.applications.total || 0} (${metrics.applications.pending_count || 0} pending)\n- **Support Tickets:** ${metrics.support.total || 0} (${metrics.support.open_count || 0} open, ${metrics.support.critical_count || 0} critical)\n- **Internal Tasks:** ${metrics.tasks.total || 0} (${metrics.tasks.active_count || 0} active, ${metrics.tasks.overdue_count || 0} overdue)\n\n## 2. Strategic Next Steps\n1. Review and verify backlogged talent portfolios in /admin/talent.\n2. Reassign or unblock overdue delivery tasks in /admin/tasks.\n3. Accelerate client matching on pending project proposals.`;
       csvData = [
         { metric: "Total Accounts", value: metrics.users.total || 0 },

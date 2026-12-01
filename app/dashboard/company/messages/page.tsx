@@ -13,13 +13,16 @@ import {
   getCurrentUser,
 } from "@/lib/storage";
 import { Conversation, Message } from "@/types";
-import { Send, ShieldCheck } from "lucide-react";
+import { Send, ShieldCheck, Search, Archive, Flag, Ban } from "lucide-react";
 
 export default function MessagesPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConvId, setActiveConvId] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputVal, setInputVal] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showArchived, setShowArchived] = useState(false);
+  const [safetyNotice, setSafetyNotice] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const loadData = () => {
@@ -33,16 +36,21 @@ export default function MessagesPage() {
     }
 
     // Authoritative fetch from PostgreSQL backend
-    fetch("/api/user/conversations")
+    const qs = new URLSearchParams();
+    if (showArchived) qs.set("archived", "true");
+    if (searchQuery.trim()) qs.set("q", searchQuery.trim());
+    fetch(`/api/user/conversations?${qs.toString()}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.success && Array.isArray(data.conversations) && data.conversations.length > 0) {
           const mapped: Conversation[] = data.conversations.map((c: any) => ({
             id: c.id,
-            designerId: c.peer_id,
-            designerName: c.peer_name || "Creative Director",
-            designerAvatar: c.peer_avatar || (c.peer_name ? c.peer_name.slice(0, 2).toUpperCase() : "CD"),
-            designerRole: c.peer_role || "Talent",
+            participantId: c.peer_id || c.participant_id || c.id,
+            participantName: c.peer_name || "Creative Director",
+            participantAvatar:
+              c.peer_avatar || (c.peer_name ? c.peer_name.slice(0, 2).toUpperCase() : "CD"),
+            participantRole: c.peer_role || "Talent",
+            projectName: c.project_title || "Marketplace Engagement",
             lastMessage: c.last_message_preview || "Conversation started",
             lastMessageTime: c.last_message_at || new Date().toISOString(),
             unreadCount: c.unread_count || 0,
@@ -60,7 +68,7 @@ export default function MessagesPage() {
     loadData();
     window.addEventListener("brandroom_messages_updated", loadData);
     return () => window.removeEventListener("brandroom_messages_updated", loadData);
-  }, [activeConvId]);
+  }, [activeConvId, showArchived]);
 
   useEffect(() => {
     if (activeConvId) {
@@ -76,7 +84,7 @@ export default function MessagesPage() {
               senderName: m.sender_name || "User",
               text: m.content,
               timestamp: m.created_at,
-              read: m.is_read,
+              isCurrentUser: Boolean(m.is_mine),
             }));
             setMessages(mappedMsgs);
           }
@@ -89,24 +97,87 @@ export default function MessagesPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const handleSendMessage = (e: React.FormEvent) => {
+  const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = inputVal.trim();
     if (!clean || !activeConvId) return;
 
     const user = getCurrentUser();
-    sendMessage(activeConvId, clean, user?.name || "Alex Vance");
+    sendMessage(activeConvId, clean, user?.name || "Company Lead");
 
-    // Dual-sync to backend PostgreSQL API
-    fetch(`/api/user/conversations/${activeConvId}/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: clean }),
-    }).catch(() => {});
+    try {
+      const res = await fetch(`/api/user/conversations/${activeConvId}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: clean }),
+      });
+      const data = await res.json();
+      if (!res.ok && data?.error) {
+        setSafetyNotice(data.error);
+      }
+    } catch {
+      // ignore offline
+    }
 
     setInputVal("");
     setMessages(getMessages(activeConvId));
   };
+
+  const handleArchiveToggle = async () => {
+    if (!activeConvId) return;
+    try {
+      const res = await fetch("/api/user/conversations", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversationId: activeConvId, archived: !showArchived }),
+      });
+      const data = await res.json();
+      if (data?.success) {
+        setSafetyNotice(showArchived ? "Conversation restored to inbox." : "Conversation archived.");
+        loadData();
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSafetyAction = async (action: "report" | "block") => {
+    if (!activeConversation) return;
+    const reason = window.prompt(
+      action === "report"
+        ? `Describe why you are reporting ${activeConversation.participantName}:`
+        : `Optional reason for blocking ${activeConversation.participantName}:`
+    );
+    if (action === "report" && !reason?.trim()) return;
+    try {
+      const res = await fetch("/api/user/safety", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          targetUserId: activeConversation.participantId,
+          targetType: "user",
+          reason: reason || "User preference",
+        }),
+      });
+      const data = await res.json();
+      setSafetyNotice(
+        data?.success
+          ? action === "report"
+            ? "Safety report submitted to moderation."
+            : "User blocked from messaging you."
+          : data?.error || "Could not process safety request."
+      );
+    } catch {
+      setSafetyNotice("Network error submitting safety request.");
+    }
+  };
+
+  const visibleConversations = conversations.filter((c) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.trim().toLowerCase();
+    return `${c.participantName} ${c.participantRole} ${c.lastMessage}`.toLowerCase().includes(q);
+  });
 
   const activeConversation = conversations.find((c) => c.id === activeConvId);
 
@@ -137,14 +208,33 @@ export default function MessagesPage() {
           <div className="flex-1 bg-surface/80 border border-surface-border rounded-xl shadow-subtle flex flex-col md:flex-row overflow-hidden min-h-0">
             {/* CONVERSATION SIDEBAR */}
             <div className="w-full md:w-80 border-r border-surface-border flex flex-col shrink-0 bg-surface-elevated/40">
-              <div className="p-3 border-b border-surface-border">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-brand-muted block px-2">
-                  Active Conversations ({conversations.length})
-                </span>
+              <div className="p-3 border-b border-surface-border space-y-2">
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-brand-muted">
+                    {showArchived ? "Archived" : "Active"} ({visibleConversations.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowArchived((v) => !v)}
+                    className="text-[10px] font-mono text-accent hover:underline"
+                  >
+                    {showArchived ? "Show Inbox" : "View Archived"}
+                  </button>
+                </div>
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-brand-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search threads..."
+                    className="w-full pl-8 pr-2.5 py-1.5 bg-surface border border-surface-border rounded text-xs text-brand placeholder-brand-muted focus:outline-none focus:border-accent/40"
+                  />
+                </div>
               </div>
 
               <div className="flex-1 overflow-y-auto divide-y divide-surface-border">
-                {conversations.map((conv) => {
+                {visibleConversations.map((conv) => {
                   const isActive = conv.id === activeConvId;
                   return (
                     <button
@@ -187,7 +277,7 @@ export default function MessagesPage() {
               {activeConversation ? (
                 <>
                   {/* CHAT HEADER */}
-                  <div className="p-4 border-b border-surface-border flex items-center justify-between shrink-0 bg-surface">
+                  <div className="p-4 border-b border-surface-border flex flex-wrap items-center justify-between gap-3 shrink-0 bg-surface">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-full bg-surface-elevated text-brand font-mono text-xs flex items-center justify-center font-bold border border-surface-border">
                         {activeConversation.participantAvatar}
@@ -205,13 +295,45 @@ export default function MessagesPage() {
                       </div>
                     </div>
 
-                    <Link
-                      href={`/talent/${activeConversation.participantId}`}
-                      className="text-xs font-mono text-brand-secondary hover:text-accent hidden sm:inline transition-colors"
-                    >
-                      View Profile
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleArchiveToggle}
+                        title={showArchived ? "Restore thread" : "Archive thread"}
+                        className="p-1.5 rounded border border-surface-border text-brand-muted hover:text-brand"
+                      >
+                        <Archive className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSafetyAction("report")}
+                        title="Report user"
+                        className="p-1.5 rounded border border-surface-border text-brand-muted hover:text-amber-300"
+                      >
+                        <Flag className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSafetyAction("block")}
+                        title="Block user"
+                        className="p-1.5 rounded border border-surface-border text-brand-muted hover:text-red-300"
+                      >
+                        <Ban className="w-3.5 h-3.5" />
+                      </button>
+                      <Link
+                        href={`/talent/${activeConversation.participantId}`}
+                        className="text-xs font-mono text-brand-secondary hover:text-accent hidden sm:inline transition-colors pl-1"
+                      >
+                        View Profile
+                      </Link>
+                    </div>
                   </div>
+
+                  {safetyNotice && (
+                    <div className="px-4 py-2 bg-accent/10 border-b border-accent/20 text-xs font-mono text-brand">
+                      {safetyNotice}
+                    </div>
+                  )}
 
                   {/* MESSAGES LIST */}
                   <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4">

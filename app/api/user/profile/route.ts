@@ -119,6 +119,21 @@ export async function PATCH(req: NextRequest) {
       companySize,
       websiteUrl,
       billingCountry,
+      // V5.0 Availability Calendar, Public Portfolio & Extended Profile fields
+      specializations,
+      employmentType,
+      remotePreference,
+      industryFocus,
+      timezone,
+      workingHours,
+      availableFrom,
+      availabilityDuration,
+      workExperience,
+      achievements,
+      isPublic,
+      publicSlug,
+      companyDescription,
+      registrationNumber,
     } = body;
 
     // Security Check: Attempting to modify account_type, status, or admin roles is rejected
@@ -167,6 +182,33 @@ export async function PATCH(req: NextRequest) {
         availability !== undefined ? String(availability).trim() : null,
         session.userId
       );
+
+      // Update V5.0 extended talent fields safely if migrated
+      const extCols: Array<{ col: string; val: unknown; jsonb?: boolean }> = [];
+      if (specializations !== undefined) extCols.push({ col: "specializations", val: JSON.stringify(specializations), jsonb: true });
+      if (employmentType !== undefined) extCols.push({ col: "employment_type", val: String(employmentType) });
+      if (remotePreference !== undefined) extCols.push({ col: "remote_preference", val: String(remotePreference) });
+      if (industryFocus !== undefined) extCols.push({ col: "industry_focus", val: JSON.stringify(industryFocus), jsonb: true });
+      if (timezone !== undefined) extCols.push({ col: "timezone", val: String(timezone) });
+      if (workingHours !== undefined) extCols.push({ col: "working_hours", val: String(workingHours) });
+      if (availableFrom !== undefined) extCols.push({ col: "available_from", val: availableFrom || null });
+      if (availabilityDuration !== undefined) extCols.push({ col: "availability_duration", val: String(availabilityDuration) });
+      if (workExperience !== undefined) extCols.push({ col: "work_experience", val: JSON.stringify(workExperience), jsonb: true });
+      if (achievements !== undefined) extCols.push({ col: "achievements", val: JSON.stringify(achievements), jsonb: true });
+      if (isPublic !== undefined) extCols.push({ col: "is_public", val: Boolean(isPublic) });
+      if (publicSlug !== undefined) extCols.push({ col: "public_slug", val: publicSlug ? String(publicSlug).trim() : null });
+
+      if (extCols.length > 0) {
+        try {
+          const setSql = extCols.map((c) => (c.jsonb ? `${c.col} = ?::jsonb` : `${c.col} = ?`)).join(", ");
+          await db.prepare(`UPDATE public.talent_profiles SET ${setSql}, last_active_at = NOW() WHERE user_id = ?`).run(
+            ...extCols.map((c) => c.val),
+            session.userId
+          );
+        } catch {
+          // Extended V5 columns pending migration
+        }
+      }
     } else if (session.accountType === "company") {
       await db.prepare(`
         UPDATE public.company_profiles
@@ -187,6 +229,24 @@ export async function PATCH(req: NextRequest) {
         billingCountry !== undefined ? String(billingCountry).trim() : null,
         session.userId
       );
+
+      if (companyDescription !== undefined || registrationNumber !== undefined) {
+        try {
+          await db.prepare(`
+            UPDATE public.company_profiles
+            SET description = COALESCE(?, description),
+                registration_number = COALESCE(?, registration_number),
+                updated_at = NOW()
+            WHERE user_id = ?
+          `).run(
+            companyDescription !== undefined ? String(companyDescription).trim() : null,
+            registrationNumber !== undefined ? String(registrationNumber).trim() : null,
+            session.userId
+          );
+        } catch {
+          // Extended V5 columns pending migration
+        }
+      }
     }
 
     const updatedProfile = await getFullUserProfile(session.userId);

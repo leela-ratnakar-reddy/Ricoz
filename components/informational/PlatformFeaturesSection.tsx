@@ -61,7 +61,7 @@ export const PlatformFeaturesSection: React.FC = () => {
         <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
           <div className="mb-4">
             <EditorialBadge variant="burgundy">
-              RICOZ PLATFORM ARCHITECTURE
+              KRAFTYN PLATFORM ARCHITECTURE
             </EditorialBadge>
           </div>
 

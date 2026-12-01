@@ -691,7 +691,7 @@ export function extractProjectRequirements(brief: string): ProjectRequirements {
   if (normalized.includes("luxury")) requiredSpecializations.push("Luxury Hospitality");
   if (normalized.includes("fintech")) requiredSpecializations.push("Fintech & Wealth");
 
-  const projectSummary = `RICOZ AI analyzed your brief for ${matchedProjectTypes[0] || "Brand Initiative"} in the ${primaryIndustry} space. We mapped ${requiredRoles.length} essential disciplines to address your ${businessGoal.toLowerCase()}`;
+  const projectSummary = `KRAFTYN AI analyzed your brief for ${matchedProjectTypes[0] || "Brand Initiative"} in the ${primaryIndustry} space. We mapped ${requiredRoles.length} essential disciplines to address your ${businessGoal.toLowerCase()}`;
 
   const projectUnderstanding = `Strategic initiative in ${primaryIndustry} targeting ${audience}. Business objective focuses on: ${businessGoal}. Creative execution aims to ${creativeGoal.toLowerCase()}`;
 

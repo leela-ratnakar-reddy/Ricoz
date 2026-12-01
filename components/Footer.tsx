@@ -146,7 +146,7 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-[#E6D8CF] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9E8E87]">
-          <p>© {new Date().getFullYear()} RICOZ Collective Inc. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} KRAFTYN Collective Inc. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <Link href="/privacy" className="hover:text-[#541719] transition-colors">
               Enterprise Security

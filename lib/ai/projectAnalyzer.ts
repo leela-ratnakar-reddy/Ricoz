@@ -239,7 +239,7 @@ function validateAndNormalizeAIRequirements(
   const projectSummary =
     typeof raw.projectSummary === "string" && raw.projectSummary.trim().length > 0
       ? raw.projectSummary.trim()
-      : `RICOZ AI project analysis for ${projectTypesList[0]} in the ${primaryIndustry} space.`;
+      : `KRAFTYN AI project analysis for ${projectTypesList[0]} in the ${primaryIndustry} space.`;
 
   const projectUnderstanding =
     typeof raw.projectUnderstanding === "string" && raw.projectUnderstanding.trim().length > 0

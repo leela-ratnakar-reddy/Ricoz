@@ -100,6 +100,7 @@ export default function DesignerPortfolioPage() {
 
   const handleDelete = (projId: string) => {
     deletePortfolioItem(designer.id, projId);
+    fetch(`/api/user/portfolio?id=${encodeURIComponent(projId)}`, { method: "DELETE" }).catch(() => {});
     loadDesigner();
   };
 
@@ -112,6 +113,20 @@ export default function DesignerPortfolioPage() {
       .filter(Boolean);
 
     if (editingItem) {
+      // Sync edit to PostgreSQL
+      fetch("/api/user/portfolio", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingItem.id,
+          title,
+          clientName: client,
+          category: industry,
+          year,
+          description,
+        }),
+      }).catch(() => {});
+
       // Edit existing
       const updatedList = (designer.portfolio || []).map((p) => {
         if (p.id === editingItem.id) {
@@ -137,6 +152,19 @@ export default function DesignerPortfolioPage() {
       };
       updateDesignerProfile(updatedDesigner);
     } else {
+      // Sync creation to PostgreSQL
+      fetch("/api/user/portfolio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          clientName: client,
+          category: industry,
+          year,
+          description,
+        }),
+      }).catch(() => {});
+
       // Add new
       addPortfolioItem(designer.id, {
         title,

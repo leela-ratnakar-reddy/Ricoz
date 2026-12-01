@@ -84,7 +84,7 @@ export default function HowItWorksPage() {
             </h1>
 
             <p className="text-base sm:text-lg text-muted leading-relaxed font-sans">
-              Traditional branding agencies charge massive overhead for junior execution. Freelance sites offer unverified clutter. RICOZ delivers direct access to elite Creative Directors calibrated for high-impact enterprise mandates.
+              Traditional branding agencies charge massive overhead for junior execution. Freelance sites offer unverified clutter. KRAFTYN delivers direct access to elite Creative Directors calibrated for high-impact enterprise mandates.
             </p>
           </div>
 
@@ -141,7 +141,7 @@ export default function HowItWorksPage() {
                 How we vet creative professionals
               </h2>
               <p className="text-sm text-[#FFF9F3]/80 leading-relaxed font-sans">
-                Fewer than 4% of applicant creative directors are admitted to the Ricoz network. Every professional undergoes rigorous portfolio case study analysis, executive client references, and deep-dive technical evaluations into design system scalability.
+                Fewer than 4% of applicant creative directors are admitted to the Kraftyn network. Every professional undergoes rigorous portfolio case study analysis, executive client references, and deep-dive technical evaluations into design system scalability.
               </p>
               <div className="pt-4 flex flex-col sm:flex-row gap-4">
                 <Link

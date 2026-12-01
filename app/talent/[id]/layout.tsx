@@ -24,7 +24,7 @@ export async function generateMetadata({
     title: `${talent.name} — ${talent.role}`,
     description: bioSummary,
     openGraph: {
-      title: `${talent.name} — ${talent.role} | RICOZ`,
+      title: `${talent.name} — ${talent.role} | KRAFTYN`,
       description: bioSummary,
       url: `${siteUrl}/talent/${talent.id}`,
       type: "profile",

@@ -30,12 +30,100 @@ import { EditorialStar, EditorialBadge } from "@/components/ui/EditorialDecorati
 export default function TalentProfilePage() {
   const params = useParams();
   const id = params?.id as string;
-  const talent = getTalentById(id);
+  const staticTalent = getTalentById(id);
 
+  const [dbTalent, setDbTalent] = useState<TalentProfile | null>(null);
+  const [loadingDb, setLoadingDb] = useState(!staticTalent);
+  const [dbReviews, setDbReviews] = useState<
+    { id: string; overall_rating: number; comment?: string; reviewer_name?: string; created_at?: string }[]
+  >([]);
   const [shortlisted, setShortlisted] = useState(false);
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [portraitError, setPortraitError] = useState(false);
+
+  const talent = staticTalent || dbTalent;
+
+  useEffect(() => {
+    if (!id) return;
+
+    if (!staticTalent) {
+      Promise.all([
+        fetch(`/api/public/talent?limit=50`).then((r) => (r.ok ? r.json() : null)),
+        fetch(`/api/user/portfolio?userId=${encodeURIComponent(id)}`).then((r) =>
+          r.ok ? r.json() : null
+        ),
+      ])
+        .then(([talentRes, portRes]) => {
+          const found = Array.isArray(talentRes?.talents)
+            ? talentRes.talents.find((t: any) => t.id === id)
+            : null;
+          if (found) {
+            const portItems: PortfolioProject[] = Array.isArray(portRes?.items)
+              ? portRes.items.map((item: any) => ({
+                  id: item.id,
+                  title: item.title,
+                  industry: item.category || "Brand & Digital",
+                  projectType: item.category || "Case Study",
+                  description: item.summary || item.problem_solved || "",
+                  services: Array.isArray(item.skills_used) ? item.skills_used : [],
+                  skills: Array.isArray(item.skills_used) ? item.skills_used : [],
+                  client: item.client_name || undefined,
+                  year: item.created_at ? String(new Date(item.created_at).getFullYear()) : undefined,
+                  deliverables: [],
+                  impact: item.outcomes || undefined,
+                  image: item.cover_image_url || undefined,
+                }))
+              : [];
+
+            setDbTalent({
+              id: found.id,
+              name: found.name || "Creative Specialist",
+              role: found.title || "Creative Director",
+              experience: Number(found.experienceYears || 0),
+              location: found.location || "Remote",
+              availability:
+                found.availability === "Busy"
+                  ? "Busy"
+                  : found.availability === "Limited Availability"
+                    ? "Limited Availability"
+                    : "Available",
+              skills:
+                Array.isArray(found.skills) && found.skills.length > 0
+                  ? found.skills
+                  : ["Brand Strategy"],
+              specializations: Array.isArray(found.specializations) ? found.specializations : [],
+              industries:
+                Array.isArray(found.industries) && found.industries.length > 0
+                  ? found.industries
+                  : ["Brand & Digital"],
+              projectTypes: ["Brand Identity"],
+              tools: [],
+              workMode: ["Remote"],
+              languages: ["English"],
+              portfolioTags: [],
+              bio: found.bio || "Registered KRAFTYN marketplace specialist.",
+              hourlyRate: found.hourlyRate || "Contact for rate",
+              portfolio: portItems,
+              initials: (found.name || "K").slice(0, 2).toUpperCase(),
+              featured: Boolean(found.isVerified),
+              profileImage: found.avatarUrl || undefined,
+            });
+          }
+        })
+        .catch(() => {})
+        .finally(() => setLoadingDb(false));
+    }
+
+    fetch(`/api/user/reviews?userId=${encodeURIComponent(id)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.success && Array.isArray(data.reviews)) {
+          setDbReviews(data.reviews);
+        }
+      })
+      .catch(() => {});
+  }, [id, staticTalent]);
 
   useEffect(() => {
     if (talent) {
@@ -45,6 +133,18 @@ export default function TalentProfilePage() {
       return () => window.removeEventListener("brandroom_shortlist_updated", handleUpdate);
     }
   }, [talent]);
+
+  if (!talent && loadingDb) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#FBF6F0] text-[#38241F]">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center p-12 text-sm text-[#76665F]">
+          Loading talent profile...
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!talent) {
     return (
@@ -588,6 +688,36 @@ export default function TalentProfilePage() {
             </div>
           </div>
         </div>
+
+        {dbReviews.length > 0 && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+            <div className="bg-white border border-[#E6D8CF] rounded-3xl p-6 sm:p-8 shadow-subtle space-y-4">
+              <h3 className="text-lg font-serif font-bold text-[#38241F]">
+                Verified Project Reviews ({dbReviews.length})
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {dbReviews.map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="p-4 rounded-2xl bg-[#FFF9F3] border border-[#E6D8CF] space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-[#38241F]">
+                        {rev.reviewer_name || "Verified Client"}
+                      </span>
+                      <span className="font-mono text-[#541719] font-bold">
+                        {Number(rev.overall_rating).toFixed(1)} / 5.0
+                      </span>
+                    </div>
+                    {rev.comment && (
+                      <p className="text-xs text-[#76665F] leading-relaxed">{rev.comment}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Case Study Detail Modal */}
         {selectedProject && (

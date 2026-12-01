@@ -35,6 +35,8 @@ export default function CompanyDashboardPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [shortlistCount, setShortlistCount] = useState(0);
   const [unreadMsgCount, setUnreadMsgCount] = useState(0);
+  const [proposalCount, setProposalCount] = useState(0);
+  const [activeWorkspaceCount, setActiveWorkspaceCount] = useState(0);
   const [recommendedTalent, setRecommendedTalent] = useState<
     { designer: Designer; score: number }[]
   >([]);
@@ -115,6 +117,21 @@ export default function CompanyDashboardPage() {
         }
       })
       .catch(() => {});
+
+    // 4. Fetch real company marketplace analytics
+    fetch("/api/user/analytics")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && data?.metrics) {
+          if (typeof data.metrics.totalProposalsReceived === "number") {
+            setProposalCount(data.metrics.totalProposalsReceived);
+          }
+          if (typeof data.metrics.activeProjects === "number") {
+            setActiveWorkspaceCount(data.metrics.activeProjects);
+          }
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const activeProject = projects[0];
@@ -138,7 +155,7 @@ export default function CompanyDashboardPage() {
                 Welcome, {user.name.split(" ")[0]}
               </h1>
               <p className="text-xs text-muted font-mono mt-1">
-                Managing: {user.companyName || "Vantage Robotics"} • Rebrand Pipeline Active
+                Managing: {user.companyName || "Enterprise Workspace"} • {activeWorkspaceCount > 0 ? `${activeWorkspaceCount} Active Workspaces` : "Rebrand Pipeline Active"}
               </p>
             </div>
 
@@ -175,7 +192,7 @@ export default function CompanyDashboardPage() {
                 <Sparkles className="w-4 h-4 text-accent" />
               </div>
               <div className="text-2xl sm:text-3xl font-serif font-normal text-espresso">
-                {recommendedTalent.length > 0 ? `${recommendedTalent.length} Matched` : "57 Curated"}
+                {recommendedTalent.length > 0 ? `${recommendedTalent.length} Matched` : `${proposalCount} Proposals`}
               </div>
             </Link>
 

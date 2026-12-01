@@ -61,7 +61,7 @@ export const RecommendedTeam: React.FC<RecommendedTeamProps> = ({
             <span>5-ROLE ASSEMBLED SQUAD</span>
           </div>
           <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-espresso tracking-tight">
-            Your Recommended RICOZ Team
+            Your Recommended KRAFTYN Team
           </h2>
           <p className="text-xs sm:text-sm text-muted mt-1 max-w-xl">
             Based on your project requirements, we recommend these creative specialists to collaborate on your vision.
@@ -172,7 +172,7 @@ export const RecommendedTeam: React.FC<RecommendedTeamProps> = ({
                   {/* Match Rationale Paragraph */}
                   <div className="p-3.5 rounded-xl bg-[#FFF9F3] border border-[#E6D8CF] space-y-2">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-accent font-semibold block">
-                      Why RICOZ Recommends {member.talent.name.split(" ")[0]}
+                      Why KRAFTYN Recommends {member.talent.name.split(" ")[0]}
                     </span>
                     <p className="text-xs text-muted leading-relaxed font-normal">
                       {member.reason}
@@ -299,7 +299,7 @@ export const RecommendedTeam: React.FC<RecommendedTeamProps> = ({
             Ready to initiate with this 5-role squad?
           </h3>
           <p className="text-xs sm:text-sm text-[#FFF9F3]/75 mt-1 max-w-lg">
-            RICOZ manages contract orchestration, milestone escrow, and deliverables alignment across the entire creative team.
+            KRAFTYN manages contract orchestration, milestone escrow, and deliverables alignment across the entire creative team.
           </p>
         </div>
 

@@ -105,7 +105,7 @@ export interface Company {
   activeProjectsCount: number;
 }
 
-export type ProjectStatus = "Draft" | "Discovery" | "Matching" | "In Progress" | "Completed";
+export type ProjectStatus = "Draft" | "Discovery" | "Matching" | "In Progress" | "Paused" | "Closed" | "Completed";
 
 export interface Project {
   id: string;

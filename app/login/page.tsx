@@ -198,7 +198,7 @@ function LoginForm() {
           <span>ENTERPRISE ACCESS</span>
         </div>
         <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-espresso">
-          {needsVerification ? "Verify Email" : "Sign in to RICOZ"}
+          {needsVerification ? "Verify Email" : "Sign in to KRAFTYN"}
         </h1>
         <p className="text-xs text-muted max-w-xs mx-auto font-sans">
           {needsVerification
@@ -343,7 +343,7 @@ function LoginForm() {
 
             <div className="text-center pt-4 border-t border-[#E6D8CF]">
               <span className="text-xs text-muted font-sans">
-                New to the RICOZ collective?{" "}
+                New to the KRAFTYN collective?{" "}
                 <Link href="/signup" className="text-accent font-bold font-mono hover:underline">
                   Create an account &rarr;
                 </Link>

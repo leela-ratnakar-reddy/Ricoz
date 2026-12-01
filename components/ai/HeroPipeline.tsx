@@ -13,7 +13,7 @@ export const HeroPipeline: React.FC = () => {
     },
     {
       num: "02",
-      title: "RICOZ AI",
+      title: "KRAFTYN AI",
       desc: "Semantic decomposition",
       icon: Cpu,
       highlight: true

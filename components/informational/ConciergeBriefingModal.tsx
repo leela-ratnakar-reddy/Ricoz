@@ -152,7 +152,7 @@ export const ConciergeBriefingModal: React.FC<ConciergeBriefingModalProps> = ({
                 Briefing Request Received
               </h3>
               <p className="text-sm text-[#76665F] max-w-md mx-auto leading-relaxed font-sans">
-                Thank you, <span className="font-semibold text-[#38241F]">{fullName}</span>. A senior RICOZ curatorial advisor will review your mandate requirements for <span className="font-semibold text-[#38241F]">{company}</span> and follow up within 24 business hours under mutual NDA.
+                Thank you, <span className="font-semibold text-[#38241F]">{fullName}</span>. A senior KRAFTYN curatorial advisor will review your mandate requirements for <span className="font-semibold text-[#38241F]">{company}</span> and follow up within 24 business hours under mutual NDA.
               </p>
               <div className="pt-4">
                 <button

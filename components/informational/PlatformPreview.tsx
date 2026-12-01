@@ -38,7 +38,7 @@ export const PlatformPreview: React.FC = () => {
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-[#76665F] leading-relaxed font-sans font-normal">
-            From discovering senior creative specialists to shortlisting talent and executing projects under escrow, RICOZ unites the entire mandate lifecycle into one refined experience.
+            From discovering senior creative specialists to shortlisting talent and executing projects under escrow, KRAFTYN unites the entire mandate lifecycle into one refined experience.
           </p>
         </div>
 
@@ -77,7 +77,7 @@ export const PlatformPreview: React.FC = () => {
               <span className="w-3 h-3 rounded-full bg-[#541719]/80 inline-block" />
               <span className="w-3 h-3 rounded-full bg-[#C7A99A] inline-block" />
               <span className="w-3 h-3 rounded-full bg-[#E0CEC3] inline-block" />
-              <span className="ml-2 text-[#76665F] font-mono text-[11px] hidden sm:inline">workspace.ricoz.com/mandates</span>
+              <span className="ml-2 text-[#76665F] font-mono text-[11px] hidden sm:inline">workspace.kraftyn.io/mandates</span>
             </div>
             <div className="flex items-center gap-3">
               <span className="px-3 py-1 rounded-full bg-white border border-[#E6D8CF] text-[#38241F] text-[11px] font-medium shadow-subtle">
@@ -93,7 +93,7 @@ export const PlatformPreview: React.FC = () => {
               <div>
                 <div className="flex items-center gap-2 text-xs font-sans font-bold text-[#541719] uppercase tracking-wider mb-1">
                   <EditorialStar size={10} color="#541719" />
-                  RICOZ WORKSPACE // {activeTab.toUpperCase()}
+                  KRAFTYN WORKSPACE // {activeTab.toUpperCase()}
                 </div>
                 <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#38241F] tracking-tight">
                   {activeTab === "talent" && "Autonomous Cloud // Creative Specialist Discovery"}

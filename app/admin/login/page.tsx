@@ -115,7 +115,7 @@ function AdminLoginForm() {
             <Shield className="w-5 h-5" />
           </div>
           <span className="text-2xl font-black tracking-tight text-white font-sans">
-            RICOZ<span className="text-red-500 font-mono text-xs ml-1.5 px-1.5 py-0.5 rounded bg-red-950/60 border border-red-800/40">ADMIN</span>
+            KRAFTYN<span className="text-red-500 font-mono text-xs ml-1.5 px-1.5 py-0.5 rounded bg-red-950/60 border border-red-800/40">ADMIN</span>
           </span>
         </div>
 

@@ -540,7 +540,7 @@ export function HeroEcosystem() {
             <BrandMark size={26} withGlow={false} />
             {/* Perfectly static RICOZ text */}
             <span className="font-mono text-[8px] font-extrabold tracking-widest text-accent uppercase mt-0.5 select-none">
-              RICOZ
+              KRAFTYN
             </span>
           </div>
 
@@ -673,7 +673,7 @@ export function HeroEcosystem() {
           <div className="relative z-10 flex items-center justify-center gap-2 mb-1">
             <BrandMark size={22} withGlow={false} />
             <span className="font-mono text-xs text-white uppercase tracking-wider font-bold">
-              RICOZ INTELLIGENCE CORE
+              KRAFTYN INTELLIGENCE CORE
             </span>
           </div>
           <span className="font-mono text-[10px] text-accent uppercase tracking-wider font-semibold relative z-10">

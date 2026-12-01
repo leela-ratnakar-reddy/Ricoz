@@ -204,7 +204,7 @@ export default function AIMatchPage() {
             <div className="max-w-3xl mx-auto text-center space-y-4 mb-8">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-medium bg-[#FFF9F3] text-accent border border-[#E6D8CF] shadow-xs">
                 <EditorialStar size={13} className="text-accent" />
-                <span>RICOZ AI • CURATED CREATIVE INTELLIGENCE</span>
+                <span>KRAFTYN AI • CURATED CREATIVE INTELLIGENCE</span>
               </div>
 
               <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-espresso leading-[1.12]">
@@ -212,7 +212,7 @@ export default function AIMatchPage() {
               </h1>
 
               <p className="text-sm sm:text-base text-muted leading-relaxed max-w-2xl mx-auto font-normal">
-                Describe your project, commercial objectives, and creative ambition. RICOZ will identify the right specialists and assemble a tailored creative team.
+                Describe your project, commercial objectives, and creative ambition. KRAFTYN will identify the right specialists and assemble a tailored creative team.
               </p>
             </div>
 
